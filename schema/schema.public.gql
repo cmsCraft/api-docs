@@ -2066,6 +2066,11 @@ type Query {
   publicSiteContent(locale: String!, scope: String!): JSON
 
   """
+  Where a site path that has no page goes: the target path (locale-free, same site) of its permanent redirect, or null. path is locale-free (/services/old); a row of the given locale wins over an every-locale one
+  """
+  publicSiteRedirect(locale: String, path: String!): String
+
+  """
   Declared site settings of the current project: stored value, else the declared default
   """
   publicSiteSettings: JSON!
