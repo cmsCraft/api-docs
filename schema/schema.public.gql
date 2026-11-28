@@ -929,6 +929,7 @@ enum MainMailDtoTemplate {
   shop_ready_for_pickup
   shop_withdrawal_received
   shop_withdrawal_request
+  test_copy
   welcome
 }
 
