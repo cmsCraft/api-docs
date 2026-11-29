@@ -737,6 +737,7 @@ enum EmbeddedOwnerType {
 enum EntityType {
   AUTHOR
   BILLING_ACCOUNT
+  CATALOG
   CATEGORY
   CONTENT
   DONATION_CONFIG
@@ -929,6 +930,7 @@ enum MainMailDtoTemplate {
   shop_ready_for_pickup
   shop_withdrawal_received
   shop_withdrawal_request
+  test_copy
   welcome
 }
 
@@ -2064,6 +2066,11 @@ type Query {
   Template-declared content of the current project for one locale. Scope pages.<page>: the page document (sections: each single as its fields, each page collection as its shown items; seo). Scope collections.<key>: the shown items (key, path, fields). Images and files as id, url, optimizedUrl, mimetype, filename, alt. Null for a scope or locale the project does not declare
   """
   publicSiteContent(locale: String!, scope: String!): JSON
+
+  """
+  Where a site path that has no page goes: the target path (locale-free, same site) of its permanent redirect, or null. path is locale-free (/services/old); a row of the given locale wins over an every-locale one
+  """
+  publicSiteRedirect(locale: String, path: String!): String
 
   """
   Declared site settings of the current project: stored value, else the declared default
