@@ -8,9 +8,9 @@ A site can declare the **pages** and **collections** it has: which sections a pa
 collection item has, and their defaults. Editors fill them in the admin panel, and your site reads the result with the
 queries below. For a site's settings and UI texts, see [Site settings and texts](/guides/site-settings).
 
-All four queries return JSON, so they take no selection set. Each read is limited to the project of your `project-auth`
-token. The `scope` names come from the site's declaration; the public API has no query that lists them. A project
-without a declaration answers `null`.
+The four content queries return JSON, so they take no selection set. Each read is limited to the project of your
+`project-auth` token. The `scope` names come from the site's declaration; the public API has no query that lists them. A
+project without a declaration answers `null`.
 
 | Scope | What it is |
 |---|---|
@@ -187,12 +187,58 @@ The list has every shown item with a slug, newest first, up to 5,000, for your s
 holds what the public can open, also for a development token. It is `null` for an undeclared scope or a collection
 without a slug field.
 
+## Redirects
+
+When an editor renames the slug of a collection item that has its own URL, cms-craft keeps a permanent redirect from
+the old address to the new one. A site declaration can also give the URLs of products, pets and posts, and renaming one
+of those keeps a redirect too. Editors can add, change and import redirects of their own in the admin panel. Ask
+`publicSiteRedirect` where a path goes when your site has no page for it:
+
+```graphql
+query Redirect($path: String!, $locale: String) {
+  publicSiteRedirect(path: $path, locale: $locale)
+}
+```
+
+```json
+{ "data": { "publicSiteRedirect": "/services/new-name" } }
+```
+
+- `path` is the path without your locale prefix, for example `/services/old-name` for `/cs/services/old-name`. A query
+  string, a `#` part and a trailing `/` are ignored, and a percent-encoded path is decoded first.
+- `locale` is the visitor's language. A redirect saved for that language wins over one saved for every language.
+  Without `locale`, only redirects for every language count.
+- The answer is the target path on the same site, again without a locale prefix, or `null` when the path has no
+  redirect or is not a valid site path. Add your locale prefix back and answer with a permanent redirect (HTTP 308).
+- A target is never another site. When a page is renamed twice, every old path of that language points straight at
+  the newest one. A collection item shown at a path, or a record renamed to it, drops the redirects from that
+  path.
+
+Ask it only on the way to a 404, so a page that exists never pays for the lookup. A `path` over 2,048 characters
+fails with `BAD_USER_INPUT`, so answer 404 for those without asking. In a Next.js catch-all route:
+
+```ts
+import { notFound, permanentRedirect } from 'next/navigation'
+
+if (path.length > 2048) notFound()
+const { publicSiteRedirect } = await cmsQuery<{ publicSiteRedirect: string | null }>(
+	'query Redirect($path: String!, $locale: String) { publicSiteRedirect(path: $path, locale: $locale) }',
+	{ variables: { path, locale }, tags: ['redirects'] }
+)
+// A target of `/` is the locale's home page: `/cs`, not `/cs/`
+if (publicSiteRedirect) permanentRedirect(`/${locale}${publicSiteRedirect === '/' ? '' : publicSiteRedirect}`)
+notFound()
+```
+
+Every change to a project's redirects sends the tag `redirects` ([Cache revalidation](/guides/revalidation#tags)).
+
 ## Limits
 
 `scope`, `slug` and each name in `fields` take at most 255 characters, and `fields` at most 50 names. Anything longer
 fails with [`BAD_USER_INPUT`](/errors#error-reference). `where.category` and `where.author` also take at most 255
-characters; a longer one fails with [`BAD_REQUEST`](/errors#error-reference). Both answer HTTP 200, with the error in
-the body.
+characters; a longer one fails with [`BAD_REQUEST`](/errors#error-reference). `publicSiteRedirect` takes a `path` of at
+most 2,048 characters and a `locale` of at most 16; a longer one fails with `BAD_USER_INPUT`. All answer HTTP 200, with
+the error in the body.
 
 ## Caching
 

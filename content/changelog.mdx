@@ -7,6 +7,17 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-11-28
+
+- **New: `publicSiteRedirect(path, locale)`.** Where a path your site has no page for goes: the target path of its
+  permanent redirect, or null. Redirects come from renamed collection items, products, pets and posts, and from the
+  ones editors add in the admin panel. Changes send the new revalidation tag `redirects`
+  ([Redirects](/guides/site-content#redirects)).
+- **New: `MainMailDtoTemplate` value** `test_copy`, the internal e-mail about a test copy of a project's site: the
+  decision, then ready or failed. It goes to the person who asked for the copy, else to the project's owners. Keep
+  sending `contact` in `sendContactRequest`: the project's contact template is always used
+  ([Contact form](/guides/mutations#contact-form)).
+
 ## 2026-11-24
 
 - **Changed: `PublicProjectBrand.fontPair`.** No longer reserved: it holds the key of the curated font pair the
