@@ -2491,6 +2491,7 @@ input VerifyCustomerEmailInput {
 """Supported SEO verification providers"""
 enum projectEntityEnum {
   Google
+  GoogleServiceAccount
   Seznam
   Yandex
 }
