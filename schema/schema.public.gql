@@ -550,6 +550,9 @@ type CustomerIdentity {
   createdAt: DateTime!
   lastUsedAt: DateTime
   provider: CustomerProvider!
+
+  """The account's name at the provider (Discord), when known"""
+  username: String
 }
 
 """Basic tier: the session. Secure tier: the second-factor challenge"""
@@ -930,6 +933,7 @@ enum MainMailDtoTemplate {
   shop_ready_for_pickup
   shop_withdrawal_received
   shop_withdrawal_request
+  site_live
   test_copy
   welcome
 }
@@ -956,6 +960,11 @@ type Mutation {
   """
   addCustomerEmail(input: AddCustomerEmailInput!): Boolean!
   cancelRegistration(token: String!): Boolean!
+
+  """
+  Finish linking: trade the callback's ?discord_code (60 s, single use) plus your verifier for the link, for the signed-in Customer who started it. INVALID_LINK_CODE (expired, used, another Customer, wrong verifier), DISCORD_ALREADY_LINKED (another Customer of this site has that Discord account), ACCOUNT_DISABLED
+  """
+  completeCustomerDiscordLink(code: String!, verifier: String!): CustomerIdentity!
 
   """
   The challenge's second factor → the session. Exactly one of code (6 digits from the authenticator app) and backupCode. The first good code enrols the Customer and returns backupCodes once. INVALID_SECOND_FACTOR_CODE (wrong or reused code), CHALLENGE_EXPIRED (unknown, used, older than 5 min, or its 5 tries spent), SECOND_FACTOR_LOCKED (10 wrong codes in an hour)
@@ -1010,6 +1019,11 @@ type Mutation {
   sendContactRequest(mailInput: MailInputType!): Boolean!
 
   """
+  Start linking the signed-in Customer's Discord account: returns the URL to send the browser to (valid 5 min). The browser comes back to returnUrl with ?discord_code=<code> (redeem it with completeCustomerDiscordLink and your verifier) or ?discord_error=<reason> (demo_project, client_zone_disabled, access_denied, provider_unavailable, provider_error). Stores the Discord id and name, never a Discord token
+  """
+  startCustomerDiscordLink(input: StartCustomerDiscordLinkInput!): String!
+
+  """
   Trade the sign-in link's token (single use) for the next step: the session on a basic site, a SecondFactorChallenge on a secure one (then completeCustomerSecondFactor). Same refusals as exchangeCustomerLoginToken
   """
   startCustomerLogin(token: String!): CustomerLoginStep!
@@ -1026,6 +1040,11 @@ type Mutation {
   submitAdoptionRequest(input: PublicCreateAdoptionRequestInput!): PublicAdoptionRequestResult!
   submitRegistration(input: SubmitRegistrationInput!): RegistrationResult!
   subscribeNewsletter(input: SubscribeNewsletterInput!): PublicNewsletterSubscription!
+
+  """
+  Remove the signed-in Customer's Discord link. False when there was none
+  """
+  unlinkCustomerDiscord: Boolean!
   unsubscribeNewsletter(token: String!): Boolean!
   updateMe(input: UpdateMeInput!): Customer!
 
@@ -2365,6 +2384,18 @@ enum Species {
   RABBIT
   REPTILE
   SMALL_ANIMAL
+}
+
+input StartCustomerDiscordLinkInput {
+  """
+  base64url(sha256(verifier)); the server keeps the verifier and redeems the code with it
+  """
+  challenge: String!
+
+  """
+  The page to come back to: on one of the site's domains, without a query (the result is added to it)
+  """
+  returnUrl: String!
 }
 
 input StartCustomerSocialLoginInput {
