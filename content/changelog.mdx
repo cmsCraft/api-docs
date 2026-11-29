@@ -13,8 +13,9 @@ production; see the [stability policy](/schema#stability-policy).
   permanent redirect, or null. Redirects come from renamed collection items, products, pets and posts, and from the
   ones editors add in the admin panel. Changes send the new revalidation tag `redirects`
   ([Redirects](/guides/site-content#redirects)).
-- **New: `MainMailDtoTemplate` value** `test_copy`, the internal e-mail that tells a project's owners about the test
-  copy of their site they asked for (the decision, then ready or failed). Keep sending `contact` in `sendContactRequest`: the project's contact template is always used
+- **New: `MainMailDtoTemplate` value** `test_copy`, the internal e-mail about a test copy of a project's site: the
+  decision, then ready or failed. It goes to the person who asked for the copy, else to the project's owners. Keep
+  sending `contact` in `sendContactRequest`: the project's contact template is always used
   ([Contact form](/guides/mutations#contact-form)).
 
 ## 2026-11-24

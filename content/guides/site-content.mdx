@@ -8,9 +8,9 @@ A site can declare the **pages** and **collections** it has: which sections a pa
 collection item has, and their defaults. Editors fill them in the admin panel, and your site reads the result with the
 queries below. For a site's settings and UI texts, see [Site settings and texts](/guides/site-settings).
 
-The four content queries return JSON, so they take no selection set. Each read is limited to the project of your `project-auth`
-token. The `scope` names come from the site's declaration; the public API has no query that lists them. A project
-without a declaration answers `null`.
+The four content queries return JSON, so they take no selection set. Each read is limited to the project of your
+`project-auth` token. The `scope` names come from the site's declaration; the public API has no query that lists them. A
+project without a declaration answers `null`.
 
 | Scope | What it is |
 |---|---|
@@ -210,19 +210,23 @@ query Redirect($path: String!, $locale: String) {
   Without `locale`, only redirects for every language count.
 - The answer is the target path on the same site, again without a locale prefix, or `null` when the path has no
   redirect or is not a valid site path. Add your locale prefix back and answer with a permanent redirect (HTTP 308).
-- A target is never another site and never redirects again: when a page is renamed twice, every old path points
-  straight at the newest one. A path that has a live page again loses its redirect.
+- A target is never another site. When a page is renamed twice, every old path of that language points straight at
+  the newest one. A collection item shown at a path, or a record renamed to it, drops the redirects from that
+  path.
 
-Ask it only on the way to a 404, so a page that exists never pays for the lookup. In a Next.js catch-all route:
+Ask it only on the way to a 404, so a page that exists never pays for the lookup. A `path` over 2,048 characters
+fails with `BAD_USER_INPUT`, so answer 404 for those without asking. In a Next.js catch-all route:
 
 ```ts
 import { notFound, permanentRedirect } from 'next/navigation'
 
+if (path.length > 2048) notFound()
 const { publicSiteRedirect } = await cmsQuery<{ publicSiteRedirect: string | null }>(
 	'query Redirect($path: String!, $locale: String) { publicSiteRedirect(path: $path, locale: $locale) }',
 	{ variables: { path, locale }, tags: ['redirects'] }
 )
-if (publicSiteRedirect) permanentRedirect(`/${locale}${publicSiteRedirect}`)
+// A target of `/` is the locale's home page: `/cs`, not `/cs/`
+if (publicSiteRedirect) permanentRedirect(`/${locale}${publicSiteRedirect === '/' ? '' : publicSiteRedirect}`)
 notFound()
 ```
 
