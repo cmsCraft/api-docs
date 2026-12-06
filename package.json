@@ -16,11 +16,11 @@
 		"prebuild": "node scripts/gen-reference.mjs && node scripts/check-examples.mjs"
 	},
 	"dependencies": {
-		"next": "^16.4.6",
+		"next": "^16.5.0",
 		"nextra": "^4.6.1",
 		"nextra-theme-docs": "^4.6.1",
-		"react": "^19.2.6",
-		"react-dom": "^19.2.6"
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
