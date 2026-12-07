@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"packageManager": "pnpm@10.34.5",
-	"//zod": "zod pinned to 4.1.12: nextra 4.6.1 / nextra-theme-docs declare zod ^4.1.12 but 4.4.x broke z.custom() handling of undefined in the Layout schema. Revisit when Nextra ships a zod-4.4-compatible release.",
+	"//zod": "zod pinned to 4.6.6 (security fix). zod >=4.4 rejects a missing key for z.custom(), and nextra-theme-docs 4.6.1 strict-parses Layout props without children, so patches/nextra-theme-docs@4.6.1.patch marks children optional. Drop the patch when Nextra ships a zod-4.4-compatible release.",
 	"scripts": {
 		"dev": "next dev",
 		"build": "next build",
@@ -33,8 +33,11 @@
 	},
 	"pnpm": {
 		"overrides": {
-			"zod": "4.1.12",
+			"zod": "4.6.6",
 			"cross-spawn@<7.1.1": "^7.1.2"
+		},
+		"patchedDependencies": {
+			"nextra-theme-docs@4.6.1": "patches/nextra-theme-docs@4.6.1.patch"
 		}
 	}
 }
