@@ -33,7 +33,8 @@
 	},
 	"pnpm": {
 		"overrides": {
-			"zod": "4.6.6"
+			"zod": "4.6.6",
+			"cross-spawn@<7.1.1": "^7.1.2"
 		},
 		"patchedDependencies": {
 			"nextra-theme-docs@4.6.1": "patches/nextra-theme-docs@4.6.1.patch"
