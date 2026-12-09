@@ -7,6 +7,16 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-09
+
+- **Changed: unpaid shop orders.** `createShopOrder` answers `RATE_LIMITED` when the e-mail already has **2** unpaid
+  orders in the shop (was 5 in 24 hours). An unpaid bank-transfer or cash order counts until it is paid or cancelled; a
+  `Pending` card order counts for 24 hours. A new shop's `unpaidCancelDays` is **3** (was 7), and unpaid orders are now
+  cancelled within the hour after `cancelAt`, so their stock comes back sooner ([Errors](/guides/shop#errors)).
+- **New: `MainMailDtoTemplate` value** `shelter_adoption_close_warning`, the internal e-mail that tells a shelter's
+  staff which open adoption requests will close for inactivity in 14 days. Keep sending `contact` in
+  `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
+
 ## 2026-11-28
 
 - **New: `publicSiteRedirect(path, locale)`.** Where a path your site has no page for goes: the target path of its

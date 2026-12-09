@@ -67,7 +67,8 @@ query Shop {
   widget.
 - `termsUrl`, `complaintsUrl` and `withdrawalFormUrl` link to the shop's documents. Show the terms before the visitor
   accepts them.
-- `unpaidCancelDays` is how many days an unpaid order is kept before it is cancelled automatically.
+- `unpaidCancelDays` is how many days an unpaid order is kept before it is cancelled automatically (3 for a new shop;
+  the owner can set 1 to 30). Its stock comes back when it is cancelled.
 - `operator` is the seller. Show it on the checkout and in the footer.
 
 ## Product shop fields
@@ -185,7 +186,8 @@ a checkout should handle:
   visitor to change the cart. The whole order is refused and nothing is placed.
 - `NOT_BUYABLE`: the product cannot be bought, or it needs an option the line does not have (`productId`, `optionId`).
 - `INVALID_DELIVERY`: the delivery method, address, country or pickup point does not fit the order.
-- `RATE_LIMITED`: the e-mail already has 5 unpaid orders from the last 24 hours.
+- `RATE_LIMITED`: the e-mail already has 2 unpaid orders in this shop. Every unpaid bank-transfer or cash order counts
+  until it is paid or cancelled; a `Pending` card order counts for 24 hours. Ask the visitor to pay an earlier order.
 - `SHOP_NOT_READY`: the shop is not open (see [above](#when-does-the-shop-work)).
 
 ## Reading an order

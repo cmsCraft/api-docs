@@ -55,7 +55,7 @@ it next to the code in `extensions`.
 | `PAYMENT_NOT_AVAILABLE` | 200 | The payment method is not offered by the shop, or `Cash` was used without a `Pickup` delivery. |
 | `CARD_NOT_AVAILABLE` | 200 | `Card` was chosen. Card payments are not available yet. |
 | `IDEMPOTENCY_KEY_REUSED` | 200 | The `idempotencyKey` was already used for an order with different content. |
-| `RATE_LIMITED` | 200 | The e-mail already has 5 unpaid orders from the last 24 hours. Not the same as `TOO_MANY_REQUESTS`. |
+| `RATE_LIMITED` | 200 | The e-mail already has 2 unpaid orders in this shop ([details](/guides/shop#errors)). Not the same as `TOO_MANY_REQUESTS`. |
 | `NOT_FOUND` | 200 | `publicShopOrder` or `requestShopOrderWithdrawal` with an unknown, malformed or other project's token, or an order number and e-mail that do not match. |
 
 A request with an invalid body (for example a malformed e-mail, or too many items) fails with `BAD_REQUEST`, as
