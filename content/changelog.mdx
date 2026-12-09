@@ -7,6 +7,22 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-09
+
+- **Changed: unpaid shop orders.** `createShopOrder` answers `RATE_LIMITED` when the e-mail already has **2** unpaid
+  orders in the shop (was 5 in 24 hours). An unpaid bank-transfer or cash order counts until it is paid or cancelled; a
+  `Pending` card order counts for 24 hours ([Errors](/guides/shop#errors)). A new shop's `unpaidCancelDays` is **3**
+  (was 7), and unpaid bank-transfer and cash orders are now cancelled within the hour after `cancelAt`, so their stock
+  comes back sooner ([Reading the shop](/guides/shop#reading-the-shop)).
+- **New: `MainMailDtoTemplate` value** `shelter_adoption_close_warning`, the internal e-mail that tells a shelter's
+  staff which open adoption requests will close for inactivity within 14 days. Keep sending `contact` in
+  `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
+- **New: limits per site and per visitor on sign-ups.** `subscribeNewsletter`, `submitRegistration` and
+  `submitAdoptionRequest` together allow 30 per minute and 500 per day for the whole project. A server that sends the
+  visitor's IP in the new `x-cz-client-ip` header gets per-visitor limits on form mutations, and each visitor can make
+  20 of each sign-up per day. Without the header nothing else changes
+  ([Forwarding the visitor's IP](/errors#forwarding-the-visitors-ip)).
+
 ## 2026-11-28
 
 - **New: `publicSiteRedirect(path, locale)`.** Where a path your site has no page for goes: the target path of its
