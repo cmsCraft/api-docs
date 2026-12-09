@@ -17,6 +17,11 @@ production; see the [stability policy](/schema#stability-policy).
 - **New: `MainMailDtoTemplate` value** `shelter_adoption_close_warning`, the internal e-mail that tells a shelter's
   staff which open adoption requests will close for inactivity within 14 days. Keep sending `contact` in
   `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
+- **New: limits per site and per visitor on sign-ups.** `subscribeNewsletter`, `submitRegistration` and
+  `submitAdoptionRequest` together allow 30 per minute and 500 per day for the whole project. A server that sends the
+  visitor's IP in the new `x-cz-client-ip` header gets per-visitor limits on form mutations, and each visitor can make
+  20 of each sign-up per day. Without the header nothing else changes
+  ([Forwarding the visitor's IP](/errors#forwarding-the-visitors-ip)).
 
 ## 2026-11-28
 

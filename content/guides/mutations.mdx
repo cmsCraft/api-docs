@@ -13,19 +13,21 @@ then call the mutation. This keeps your token private ([why](/auth#call-the-api-
 
 These mutations have low [rate limits](/errors#rate-limits) per IP (5 per minute for most of them). When your server
 makes the call, all your visitors share your server's IP, so add your own spam protection (a captcha, a honeypot field)
-before forwarding a submission.
+before forwarding a submission, and send the visitor's IP in `x-cz-client-ip` so the limits count per visitor
+([Forwarding the visitor's IP](/errors#forwarding-the-visitors-ip)). The three sign-ups (newsletter, event
+registration, adoption request) also have a limit for the whole site: 30 per minute and 500 per day together.
 
 | Mutation | Needs module | Needs `project-auth` | Rate limit per IP |
 |---|---|---|---|
 | `sendContactRequest` | (none) | yes | 5/min |
-| `subscribeNewsletter` | Newsletter | yes | 5/min |
+| `subscribeNewsletter` | Newsletter | yes | 5/min, 20/day per forwarded visitor |
 | `unsubscribeNewsletter` | (none) | no | 5/min |
 | `createShopOrder` | E-shop (beta) | yes | 20/min |
 | `requestShopOrderWithdrawal` | (none) | yes | 5/min |
 | `createPublicBooking` | Bookings | yes | 20/min |
-| `submitRegistration` | Scheduling | yes | 5/min |
+| `submitRegistration` | Scheduling | yes | 5/min, 20/day per forwarded visitor |
 | `cancelRegistration` | (none) | no | 5/min |
-| `submitAdoptionRequest` | Pets | yes | 5/min |
+| `submitAdoptionRequest` | Pets | yes | 5/min, 20/day per forwarded visitor |
 
 ## Contact form
 

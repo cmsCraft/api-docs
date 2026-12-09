@@ -167,12 +167,17 @@ The numbers below are the current defaults:
 | `createPublicBooking` | 20 per IP |
 | `createShopOrder` | 20 per IP, and 20 for the whole project (per API token) |
 | `requestShopOrderWithdrawal` | 5 per IP, and 20 for the whole project (per API token) |
-| `sendContactRequest`, `subscribeNewsletter`, `unsubscribeNewsletter`, `submitRegistration`, `cancelRegistration`, `submitAdoptionRequest`, `publicOrderByNumber` | 5 per IP |
+| `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip) (each mutation on its own). All three together: 30 per minute and 500 per day for the whole project (per API token) |
+| `sendContactRequest`, `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
 | `publicBookingByReference` | 5 per IP, and 60 per API token |
 
 The 200-per-minute limit is counted per API token when the project is a developer project and cms-craft does not
 host its site (the usual case if you build your own frontend). Otherwise it is counted per client IP address. The
-other limits are always counted per IP.
+other limits are always counted per IP, or per visitor when your server
+[forwards the visitor's IP](#forwarding-the-visitors-ip).
+
+The project-wide limits (per API token) on sign-ups, orders and withdrawals hold however many IPs the calls come
+from: they cap what one site can send in total.
 
 A [development token](/auth#development-tokens) always has its own 200-per-minute bucket, on any project: local
 work never uses up the live site's limit, and one developer's runaway loop does not block the others.
@@ -200,11 +205,31 @@ Every response carries the counters as headers: `X-RateLimit-Limit`, `X-RateLimi
 What this means in practice:
 
 - **Your server is one IP.** When your site calls the API from its server, every visitor shares that server's
-  per-IP limits. A contact form handled by your server allows 5 submissions per minute for the whole site; cache
+  per-IP limits, unless it [forwards the visitor's IP](#forwarding-the-visitors-ip). A contact form handled by your server allows 5 submissions per minute for the whole site; cache
   reads (the [Quickstart](/getting-started) caches every query until the content changes) instead of querying per
   visit.
 - **Builds count too.** A static build that renders hundreds of pages one query each can hit the 200-per-minute
   limit. Prefer list queries over one query per page, limit build concurrency, and retry after `Retry-After`.
+
+### Forwarding the visitor's IP
+
+Your server can tell the API which visitor a form submission is for: send the visitor's IP address in the
+`x-cz-client-ip` header, with the **live token** in `project-auth`. The per-IP limits above are then counted per
+visitor, so one visitor's burst no longer blocks the others, and the 20-per-day limit on the three sign-ups applies to
+each visitor. The project-wide limits still apply.
+
+```http
+POST /graphql/public
+project-auth: <your live token>
+x-cz-client-ip: 203.0.113.7
+```
+
+- It works on `sendContactRequest`, `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest`,
+  `createShopOrder`, `requestShopOrderWithdrawal` and the client zone. Every other operation ignores the header.
+- Send exactly one IP address, the one your server saw the visitor's request come from. The header is ignored with a
+  [development token](/auth#development-tokens) or with anything but one address.
+- Never pass on a value the browser sent: set it on your server.
+- Without the header nothing changes: all visitors share your server's IP, and the project-wide limits apply.
 
 ## Usage
 
