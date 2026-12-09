@@ -11,10 +11,11 @@ production; see the [stability policy](/schema#stability-policy).
 
 - **Changed: unpaid shop orders.** `createShopOrder` answers `RATE_LIMITED` when the e-mail already has **2** unpaid
   orders in the shop (was 5 in 24 hours). An unpaid bank-transfer or cash order counts until it is paid or cancelled; a
-  `Pending` card order counts for 24 hours. A new shop's `unpaidCancelDays` is **3** (was 7), and unpaid orders are now
-  cancelled within the hour after `cancelAt`, so their stock comes back sooner ([Errors](/guides/shop#errors)).
+  `Pending` card order counts for 24 hours ([Errors](/guides/shop#errors)). A new shop's `unpaidCancelDays` is **3**
+  (was 7), and unpaid bank-transfer and cash orders are now cancelled within the hour after `cancelAt`, so their stock
+  comes back sooner ([Reading the shop](/guides/shop#reading-the-shop)).
 - **New: `MainMailDtoTemplate` value** `shelter_adoption_close_warning`, the internal e-mail that tells a shelter's
-  staff which open adoption requests will close for inactivity in 14 days. Keep sending `contact` in
+  staff which open adoption requests will close for inactivity within 14 days. Keep sending `contact` in
   `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
 
 ## 2026-11-28
