@@ -170,6 +170,8 @@ Keys are unique per project. Without a key, a retry places a second order.
 
 - `BankTransfer`: the order is `Pending` until the shop owner marks it paid. The order page shows the account,
   variable symbol, amount and a QR payload for the bank app. An unpaid order is cancelled after `unpaidCancelDays`.
+  The customer gets one warning e-mail 24 hours before the cancel, with the payment details again (not when the shop
+  cancels after 1 day: the confirmation already gives the date).
 - `Cash`: pay at pickup. Only for an order delivered with a `Pickup` method; otherwise `PAYMENT_NOT_AVAILABLE`. A cash
   order that is still `Pending` is also cancelled after `unpaidCancelDays`.
 - `Card`: **not available yet.** It is refused with `CARD_NOT_AVAILABLE`, whatever the shop offers. Do not show it.

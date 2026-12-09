@@ -14,6 +14,10 @@ production; see the [stability policy](/schema#stability-policy).
   `Pending` card order counts for 24 hours ([Errors](/guides/shop#errors)). A new shop's `unpaidCancelDays` is **3**
   (was 7), and unpaid bank-transfer and cash orders are now cancelled within the hour after `cancelAt`, so their stock
   comes back sooner ([Reading the shop](/guides/shop#reading-the-shop)).
+- **New: unpaid-order warning e-mail.** The customer of an unpaid bank-transfer order gets one e-mail 24 hours before
+  `cancelAt`, asking them to pay and repeating the payment details ([Payment](/guides/shop#payment)). Cash orders get
+  none. New `MainMailDtoTemplate` values `shop_order_unpaid_warning`, `shelter_shop_order_unpaid_warning` and
+  `creator_shop_order_unpaid_warning` are internal shop e-mails; nothing to change in your site.
 - **New: `MainMailDtoTemplate` value** `shelter_adoption_close_warning`, the internal e-mail that tells a shelter's
   staff which open adoption requests will close for inactivity within 14 days. Keep sending `contact` in
   `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
