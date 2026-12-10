@@ -7,6 +7,12 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-10
+
+- **Docs: contact form limits per site.** `sendContactRequest` allows 20 per minute and 300 per day for the whole
+  project (per API token), on top of 5 per minute per IP. These limits were already in force and are now listed in
+  [Rate limits](/errors#rate-limits).
+
 ## 2026-12-09
 
 - **Changed: unpaid shop orders.** `createShopOrder` answers `RATE_LIMITED` when the e-mail already has **2** unpaid

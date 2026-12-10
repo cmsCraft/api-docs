@@ -168,7 +168,8 @@ The numbers below are the current defaults:
 | `createShopOrder` | 20 per IP, and 20 for the whole project (per API token) |
 | `requestShopOrderWithdrawal` | 5 per IP, and 20 for the whole project (per API token) |
 | `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip) (each mutation on its own). All three together: 30 per minute and 500 per day for the whole project (per API token) |
-| `sendContactRequest`, `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
+| `sendContactRequest` | 5 per IP (per [forwarded visitor](#forwarding-the-visitors-ip)), and 20 per minute and 300 per day for the whole project (per API token) |
+| `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
 | `publicBookingByReference` | 5 per IP, and 60 per API token |
 
 The 200-per-minute limit is counted per API token when the project is a developer project and cms-craft does not
@@ -176,7 +177,7 @@ host its site (the usual case if you build your own frontend). Otherwise it is c
 other limits are always counted per IP, or per visitor when your server
 [forwards the visitor's IP](#forwarding-the-visitors-ip).
 
-The project-wide limits (per API token) on sign-ups, orders and withdrawals hold however many IPs the calls come
+The project-wide limits (per API token) on sign-ups, contact requests, orders and withdrawals hold however many IPs the calls come
 from: they cap what one site can send in total.
 
 A [development token](/auth#development-tokens) always has its own 200-per-minute bucket, on any project: local
