@@ -1,0 +1,194 @@
+---
+title: Client zone sign-in and account
+---
+
+# Client zone sign-in and account
+
+A project with the **client zone** module lets the visitors of its site, called **customers** here, sign in and keep
+an account: a profile, their orders, bookings and sign-ups, and (with the Community add-on) a Discord link. This guide
+covers the sign-in and the account operations. What staff publish for a signed-in customer is in
+[Client zone records](/guides/client-zone-records).
+
+Every operation here needs the project's `project-auth` token, and without the client zone module it fails with
+`MODULE_DISABLED` (`extensions.moduleType` is `CLIENT_ZONE`). Call them from your **server**, never the browser: the
+sign-in mutations return tokens, and a customer's tokens belong in an `httpOnly` cookie on the site's own domain. A
+[development token](/auth#development-tokens) does not work for a customer: it is read-only, so the mutations fail with
+`DEV_TOKEN_READ_ONLY`, and a signed-in query answers `CUSTOMER_UNAUTHENTICATED`. Use the live token.
+
+`clientZoneSignIn` and `clientZoneAttributeDefinitions` need only `project-auth`. So do the sign-in steps up to the
+session (`requestCustomerLogin`, `startCustomerLogin`, `exchangeCustomerLoginToken`, `startCustomerSocialLogin`,
+`redeemCustomerSocialCode`, `completeCustomerSecondFactor`) and `refreshCustomerSession`: the customer has no valid
+access token yet. Everything after sign-in also needs the access token.
+
+## How people sign in here
+
+Ask the project first. `clientZoneSignIn` holds no personal data, so you can cache it for a short time (it has no
+revalidation tag, and an owner can change the tier or sign-up mode):
+
+```graphql
+query HowToSignIn {
+  clientZoneSignIn {
+    tier
+    signupMode
+    emailSignIn
+    providers
+  }
+}
+```
+
+- `tier`: `NONE` (no client zone sign-in: never set up or switched off), `BASIC` (e-mail link or social sign-in) or
+  `SECURE` (e-mail link, then a code from an authenticator app; social sign-in is not offered on this tier).
+- `signupMode`: `SELF` lets anyone create an account; `INVITE` only lets in people staff invited.
+- `emailSignIn`: `false` means the site sends no e-mail links, so show the social buttons only.
+- `providers`: the social sign-ins on offer (`CustomerProvider`). Only `TWITCH` signs people in today.
+
+## Sign in with an e-mail link
+
+1. `requestCustomerLogin(input)` mails a sign-in link. It answers `true` whatever the address: the answer never tells
+   whether it has an account. `verifyUrl` is the page on your site that receives the link; it must be on one of the
+   project's domains, and the link adds `?token=`. An address with no account only gets a link when `ageConfirmed` is
+   `true` (the "I am 15 or older" box).
+2. The customer opens the link, your page reads `token`, and your server trades it, once. The link is valid for 15
+   minutes.
+
+```graphql
+mutation SignIn($token: String!) {
+  startCustomerLogin(token: $token) {
+    ... on CustomerAuthPayload {
+      accessToken
+      accessTokenExpiresAt
+      refreshToken
+      customer { id displayName email emailVerified }
+    }
+    ... on SecondFactorChallenge {
+      challengeToken
+      enrolled
+      otpauthUri
+      manualKey
+      qrCodeDataUrl
+      expiresAt
+    }
+  }
+}
+```
+
+On a `BASIC` site you get the session (`CustomerAuthPayload`) at once. On a `SECURE` site you get a
+`SecondFactorChallenge` instead: see [The secure tier](#the-secure-tier).
+`exchangeCustomerLoginToken(token)` does the same for the basic tier only and answers `SECOND_FACTOR_REQUIRED` on a
+secure site, so prefer `startCustomerLogin`.
+
+## Sign in with a social account
+
+The code comes back in the URL of your `returnUrl`. It is bound to a secret only your server keeps (PKCE), so the code
+alone is useless. Social sign-in works on the `BASIC` tier only: on a secure site `redeemCustomerSocialCode` answers
+`SECOND_FACTOR_REQUIRED`.
+
+1. Make a random `verifier`, keep it, and send `challenge = base64url(sha256(verifier))` to
+   `startCustomerSocialLogin(input)` with the `provider`, `returnUrl` (the client zone's callback path on one of the
+   project's domains) and `ageConfirmed`. It returns the URL to send the browser to; it is valid for 5 minutes.
+2. The browser comes back to `returnUrl` with a one-time code. Your server calls
+   `redeemCustomerSocialCode(code, verifier)`: the code lives 60 seconds, works once and returns a
+   `CustomerAuthPayload`.
+
+## The secure tier
+
+A site on the secure tier asks for a second factor after the link: a 6-digit code from an authenticator app.
+
+- `SecondFactorChallenge.enrolled` is `false` on a customer's first sign-in. Show `qrCodeDataUrl` (a PNG) or
+  `manualKey` so the customer can add the account to their app. These three fields are only filled while not enrolled.
+- `completeCustomerSecondFactor(challengeToken, code)` returns the session. Pass `backupCode` instead of `code` when the
+  customer lost the app. The challenge is single use, lives 5 minutes and allows 5 tries.
+- The first good code enrols the app and returns `CustomerAuthPayload.backupCodes` once: 10 single-use codes the customer must save.
+  `regenerateCustomerBackupCodes(code)` replaces them with 10 new ones.
+- `stepUpCustomer(code)` proves the second factor again, for
+  [sensitive records](/guides/client-zone-records#sensitive-records). 10 wrong codes in an hour lock the factor
+  (`SECOND_FACTOR_LOCKED`).
+- A secure session ends after 30 minutes without use, and after 12 hours at the latest.
+
+## Tokens and sessions
+
+`CustomerAuthPayload` carries an `accessToken` and a `refreshToken`.
+
+- Send the access token as `authorization: Bearer <accessToken>` next to `project-auth`. It lives 15 minutes
+  (`accessTokenExpiresAt`).
+- `refreshCustomerSession(refreshToken)` returns a new access token and **rotates** the refresh token: store the new one.
+  `refreshToken` is `null` only when a parallel refresh just rotated it; keep the one you have. A basic session lasts 30
+  days and slides with use.
+- `logoutCustomer` ends the session the request is signed in with, `logoutCustomerEverywhere` every session.
+- `mySessions` lists the customer's devices (`current` marks this one); `revokeSession(id)` signs one out.
+
+A missing, expired or revoked token fails with `CUSTOMER_UNAUTHENTICATED`: send the customer to sign in again.
+
+## The account
+
+All of these need the access token, and none of them may be cached (fetch with `no-store`):
+
+| Operation | Does |
+|---|---|
+| `me` | The signed-in customer: `displayName`, `email`, `emailVerified`, `locale`, `identities` (linked providers), `attributes` they may read. |
+| `updateMe(input)` | Changes `displayName` and `locale`. |
+| `addCustomerEmail(input)` | Mails a 6-digit code (valid 15 minutes) to the address to add or change to. Needs a sign-in within the last 30 minutes (`REAUTH_REQUIRED`); 5 per hour (`TOO_MANY_EMAIL_CODES`); only the newest code works. |
+| `verifyCustomerEmail(input)` | Proves the address with its code and makes it the verified e-mail. `INVALID_EMAIL_CODE` (wrong, expired or 5 wrong guesses), `EMAIL_IN_USE` (another customer of the site has it). 10 wrong guesses at one address in 24 hours lock it for that customer, and 100 from all customers together lock it for everyone, until they age out. |
+| `exportMe` | Everything held about the customer, as JSON. |
+| `deleteMe` | Deletes the account and everything linked to it, at once. Ask the customer to confirm first. |
+
+### Profile attributes
+
+The site's owner defines extra profile fields. `clientZoneAttributeDefinitions` lists the ones a customer may see
+(`key`, `namespace`, `label`, `type`, `options`, `required`, and `editable`: false means shown only). It holds no
+personal data: cache it with the revalidation tag `client-zone-attributes`. `updateMyAttributes(input)` saves values:
+only the keys sent change (at most 50 values), and `value: null` removes one. Only editable keys can be written:
+`ATTRIBUTE_NOT_WRITABLE` for a visible read-only key, `UNKNOWN_ATTRIBUTE` for a key the customer cannot see.
+`INVALID_ATTRIBUTE_VALUE` and `ATTRIBUTE_REQUIRED` name the key in `extensions`, and `ATTRIBUTES_TOO_LARGE` means the
+attributes are past 16 KB. A value the
+customer writes is theirs to forge: never use it for anything the site must trust.
+
+## Orders and bookings
+
+```graphql
+query MyActivity {
+  myOrders(limit: 20, offset: 0) {
+    total
+    items { orderNumber createdAt status paidAt paymentMethod currency totalMinor items { name optionLabel quantity } }
+  }
+  myBookings(limit: 20, offset: 0) {
+    total
+    items { referenceCode productName { languageCode value } startDate endDate status isPaid currency totalPrice }
+  }
+}
+```
+
+Both list the customer's own, newest first, `limit` 1 to 50, with `total` for paging. Orders and bookings hold no
+delivery or contact data; an order's page has those. `totalMinor` is in minor units (cents); a booking's `totalPrice`
+is a decimal string, so parse it as a decimal and never as a float. Sign-ups for time slots are
+[`myRegistrations`](/guides/client-zone-records#slot-registrations).
+
+## Community and Discord
+
+With the Community add-on, a signed-in customer can connect Discord and get the site's community role.
+
+- `myCommunity` returns the card for the account page: `enabled`, `linked`, `discordUsername`, `roleName`, `hasRole` and
+  `openUrl` (opens the Discord server).
+- `startCustomerDiscordLink(input)` returns the URL to send the browser to (valid 5 minutes). Give it a PKCE `challenge`
+  and a `returnUrl` on one of the project's domains, without a query. The browser comes back with `?discord_code=` (or
+  `?discord_error=` and a reason such as `access_denied` or `provider_unavailable`).
+- `completeCustomerDiscordLink(code, verifier)` finishes the link for the customer who started it (the code lives 60
+  seconds and works once). Only the Discord id and name are stored, never a Discord token. `INVALID_LINK_CODE`,
+  `DISCORD_ALREADY_LINKED` (another customer of the site has that account) and `ACCOUNT_DISABLED` are the refusals.
+- `unlinkCustomerDiscord` removes the link (`false` when there was none).
+- `refreshMyCommunityRole` checks the role again, for a member who joined the server by hand.
+
+## Errors
+
+These come on top of the [client zone errors](/errors#client-zone-errors).
+
+| `extensions.code` | When |
+|---|---|
+| `SECOND_FACTOR_REQUIRED` | `exchangeCustomerLoginToken` or `redeemCustomerSocialCode` on a secure site: use `startCustomerLogin` (social sign-in is not offered there). |
+| `INVALID_SECOND_FACTOR_CODE` | A wrong or reused authenticator or backup code. |
+| `CHALLENGE_EXPIRED` | The challenge is unknown, used, older than 5 minutes, or its 5 tries are spent. Sign in again. |
+| `SECOND_FACTOR_LOCKED` | 10 wrong codes in an hour. |
+| `REAUTH_REQUIRED` | `addCustomerEmail` needs a sign-in within the last 30 minutes. |
+| `TOO_MANY_EMAIL_CODES` | 5 e-mail codes in an hour. |
+| `INVALID_EMAIL_CODE` / `EMAIL_IN_USE` | See [The account](#the-account). |
+| `INVALID_LINK_CODE` / `DISCORD_ALREADY_LINKED` / `ACCOUNT_DISABLED` | See [Community and Discord](#community-and-discord). |
