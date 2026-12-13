@@ -12,11 +12,18 @@ covers the sign-in and the account operations. What staff publish for a signed-i
 Every operation here needs the project's `project-auth` token, and without the client zone module it fails with
 `MODULE_DISABLED` (`extensions.moduleType` is `CLIENT_ZONE`). Call them from your **server**, never the browser: the
 sign-in mutations return tokens, and a customer's tokens belong in an `httpOnly` cookie on the site's own domain. A
-[development token](/auth#development-tokens) never works for a customer.
+[development token](/auth#development-tokens) does not work for a customer: it is read-only, so the mutations fail with
+`DEV_TOKEN_READ_ONLY`, and a signed-in query answers `CUSTOMER_UNAUTHENTICATED`. Use the live token.
+
+`clientZoneSignIn` and `clientZoneAttributeDefinitions` need only `project-auth`. So do the sign-in steps up to the
+session (`requestCustomerLogin`, `startCustomerLogin`, `exchangeCustomerLoginToken`, `startCustomerSocialLogin`,
+`redeemCustomerSocialCode`, `completeCustomerSecondFactor`) and `refreshCustomerSession`: the customer has no valid
+access token yet. Everything after sign-in also needs the access token.
 
 ## How people sign in here
 
-Ask the project first. `clientZoneSignIn` holds no personal data, so you can cache it:
+Ask the project first. `clientZoneSignIn` holds no personal data, so you can cache it for a short time (it has no
+revalidation tag, and an owner can change the tier or sign-up mode):
 
 ```graphql
 query HowToSignIn {
@@ -29,16 +36,16 @@ query HowToSignIn {
 }
 ```
 
-- `tier`: `NONE` (the client zone is not set up yet), `BASIC` (e-mail link or social sign-in) or `SECURE` (the same, then a code
-  from an authenticator app).
+- `tier`: `NONE` (no client zone sign-in: never set up or switched off), `BASIC` (e-mail link or social sign-in) or
+  `SECURE` (e-mail link, then a code from an authenticator app; social sign-in is not offered on this tier).
 - `signupMode`: `SELF` lets anyone create an account; `INVITE` only lets in people staff invited.
 - `emailSignIn`: `false` means the site sends no e-mail links, so show the social buttons only.
 - `providers`: the social sign-ins on offer (`CustomerProvider`). Only `TWITCH` signs people in today.
 
 ## Sign in with an e-mail link
 
-1. `requestCustomerLogin(input)` mails a sign-in link. It always answers `true`: the answer never tells whether the
-   address has an account. `verifyUrl` is the page on your site that receives the link; it must be on one of the
+1. `requestCustomerLogin(input)` mails a sign-in link. It answers `true` whatever the address: the answer never tells
+   whether it has an account. `verifyUrl` is the page on your site that receives the link; it must be on one of the
    project's domains, and the link adds `?token=`. An address with no account only gets a link when `ageConfirmed` is
    `true` (the "I am 15 or older" box).
 2. The customer opens the link, your page reads `token`, and your server trades it, once. The link is valid for 15
@@ -72,7 +79,9 @@ secure site, so prefer `startCustomerLogin`.
 
 ## Sign in with a social account
 
-The code comes back to your site, never to the browser's JavaScript, and is bound to a secret your server keeps (PKCE):
+The code comes back in the URL of your `returnUrl`. It is bound to a secret only your server keeps (PKCE), so the code
+alone is useless. Social sign-in works on the `BASIC` tier only: on a secure site `redeemCustomerSocialCode` answers
+`SECOND_FACTOR_REQUIRED`.
 
 1. Make a random `verifier`, keep it, and send `challenge = base64url(sha256(verifier))` to
    `startCustomerSocialLogin(input)` with the `provider`, `returnUrl` (the client zone's callback path on one of the
@@ -89,7 +98,7 @@ A site on the secure tier asks for a second factor after the link: a 6-digit cod
   `manualKey` so the customer can add the account to their app. These three fields are only filled while not enrolled.
 - `completeCustomerSecondFactor(challengeToken, code)` returns the session. Pass `backupCode` instead of `code` when the
   customer lost the app. The challenge is single use, lives 5 minutes and allows 5 tries.
-- The first good code enrols the app and returns `backupCodes` once: 10 single-use codes the customer must save.
+- The first good code enrols the app and returns `CustomerAuthPayload.backupCodes` once: 10 single-use codes the customer must save.
   `regenerateCustomerBackupCodes(code)` replaces them with 10 new ones.
 - `stepUpCustomer(code)` proves the second factor again, for
   [sensitive records](/guides/client-zone-records#sensitive-records). 10 wrong codes in an hour lock the factor
@@ -119,7 +128,7 @@ All of these need the access token, and none of them may be cached (fetch with `
 | `me` | The signed-in customer: `displayName`, `email`, `emailVerified`, `locale`, `identities` (linked providers), `attributes` they may read. |
 | `updateMe(input)` | Changes `displayName` and `locale`. |
 | `addCustomerEmail(input)` | Mails a 6-digit code (valid 15 minutes) to the address to add or change to. Needs a sign-in within the last 30 minutes (`REAUTH_REQUIRED`); 5 per hour (`TOO_MANY_EMAIL_CODES`); only the newest code works. |
-| `verifyCustomerEmail(input)` | Proves the address with its code and makes it the verified e-mail. `INVALID_EMAIL_CODE` (wrong, expired or 5 wrong guesses), `EMAIL_IN_USE` (another customer of the site has it). |
+| `verifyCustomerEmail(input)` | Proves the address with its code and makes it the verified e-mail. `INVALID_EMAIL_CODE` (wrong, expired or 5 wrong guesses), `EMAIL_IN_USE` (another customer of the site has it). 10 wrong guesses at one address in 24 hours lock it for that customer, and 100 from all customers together lock it for everyone, until they age out. |
 | `exportMe` | Everything held about the customer, as JSON. |
 | `deleteMe` | Deletes the account and everything linked to it, at once. Ask the customer to confirm first. |
 
@@ -128,8 +137,10 @@ All of these need the access token, and none of them may be cached (fetch with `
 The site's owner defines extra profile fields. `clientZoneAttributeDefinitions` lists the ones a customer may see
 (`key`, `namespace`, `label`, `type`, `options`, `required`, and `editable`: false means shown only). It holds no
 personal data: cache it with the revalidation tag `client-zone-attributes`. `updateMyAttributes(input)` saves values:
-only the keys sent change, and `value: null` removes one. Errors name the key in `extensions`: `ATTRIBUTE_NOT_WRITABLE`,
-`UNKNOWN_ATTRIBUTE`, `INVALID_ATTRIBUTE_VALUE`, `ATTRIBUTE_REQUIRED`, and `ATTRIBUTES_TOO_LARGE` past 16 KB. A value the
+only the keys sent change (at most 50 values), and `value: null` removes one. Only editable keys can be written:
+`ATTRIBUTE_NOT_WRITABLE` for a visible read-only key, `UNKNOWN_ATTRIBUTE` for a key the customer cannot see.
+`INVALID_ATTRIBUTE_VALUE` and `ATTRIBUTE_REQUIRED` name the key in `extensions`, and `ATTRIBUTES_TOO_LARGE` means the
+attributes are past 16 KB. A value the
 customer writes is theirs to forge: never use it for anything the site must trust.
 
 ## Orders and bookings
@@ -173,7 +184,7 @@ These come on top of the [client zone errors](/errors#client-zone-errors).
 
 | `extensions.code` | When |
 |---|---|
-| `SECOND_FACTOR_REQUIRED` | `exchangeCustomerLoginToken` on a secure site: use `startCustomerLogin`. |
+| `SECOND_FACTOR_REQUIRED` | `exchangeCustomerLoginToken` or `redeemCustomerSocialCode` on a secure site: use `startCustomerLogin` (social sign-in is not offered there). |
 | `INVALID_SECOND_FACTOR_CODE` | A wrong or reused authenticator or backup code. |
 | `CHALLENGE_EXPIRED` | The challenge is unknown, used, older than 5 minutes, or its 5 tries are spent. Sign in again. |
 | `SECOND_FACTOR_LOCKED` | 10 wrong codes in an hour. |
