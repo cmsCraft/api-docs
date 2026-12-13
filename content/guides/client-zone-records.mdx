@@ -30,8 +30,8 @@ project-auth: <your project's API token>
 authorization: Bearer <the client's access token>
 ```
 
-The access token comes from the client-zone sign-in mutations (`CustomerAuthPayload.accessToken`; see `Mutation` in the
-[API Reference](/reference)). Keep it on your server, for example in an `httpOnly` cookie on the site's domain, and
+The access token comes from the client-zone sign-in mutations (`CustomerAuthPayload.accessToken`;
+see [Client zone sign-in and account](/guides/client-zone-sign-in)). Keep it on your server, for example in an `httpOnly` cookie on the site's domain, and
 send it from there. The token must belong to the project named by `project-auth`.
 
 Without a valid access token (missing, expired, revoked, from another project, or a session that has not proved its

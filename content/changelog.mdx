@@ -7,6 +7,16 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-13
+
+- **Docs: client zone sign-in and account.** A new guide covers the operations a signed-in client uses, which were in
+  the schema without a guide: sign-in by e-mail link or social account (`clientZoneSignIn`, `requestCustomerLogin`,
+  `startCustomerLogin`, `startCustomerSocialLogin`, `redeemCustomerSocialCode`), the secure tier's second factor,
+  sessions (`refreshCustomerSession`, `mySessions`, `revokeSession`, `logoutCustomer`), the account (`me`, `updateMe`,
+  `addCustomerEmail`, `verifyCustomerEmail`, `updateMyAttributes`, `exportMe`, `deleteMe`), `myOrders` and `myBookings`
+  (in the schema since 2026-11-08), and the Community add-on's `myCommunity` and Discord link (since 2026-11-29). The
+  operations themselves did not change ([Client zone sign-in and account](/guides/client-zone-sign-in)).
+
 ## 2026-12-10
 
 - **Docs: contact form limits per site.** `sendContactRequest` allows 20 per minute and 300 per day for the whole

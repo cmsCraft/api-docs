@@ -17,8 +17,9 @@ project-auth: <your project's API token>
 ```
 
 Everything the API returns, and every form it accepts, belongs to the project the token identifies. There is no
-cookie and no CSRF token on this endpoint. The only user login is the client zone's: operations for a signed-in client
-(such as `me`, `myRecords` and `myRegistrations`) also take that client's access token in an `authorization: Bearer` header, next to
+cookie and no CSRF token on this endpoint. The only user login is the client zone's ([Client zone sign-in and
+account](/guides/client-zone-sign-in)): operations for a signed-in client (such as `me`, `myRecords` and
+`myRegistrations`) also take that client's access token in an `authorization: Bearer` header, next to
 `project-auth` ([Client zone records](/guides/client-zone-records#who-may-call-them)).
 
 ## Getting the token
