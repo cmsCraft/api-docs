@@ -125,8 +125,8 @@ All of these need the access token, and none of them may be cached (fetch with `
 
 | Operation | Does |
 |---|---|
-| `me` | The signed-in customer: `displayName`, `email`, `emailVerified`, `locale`, `identities` (linked providers), `attributes` they may read. |
-| `updateMe(input)` | Changes `displayName` and `locale`. |
+| `me` | The signed-in customer: `displayName`, `email`, `emailVerified`, `locale`, `identities` (linked providers, with the account's name at the provider in `username` when known, such as the Discord name), `attributes` they may read. |
+| `updateMe(input)` | Changes `displayName` and `locale`. The locale picks the language of the e-mails the site sends the customer: a language the site does not have becomes the site's main language (`en-GB` counts as `en`), and `null` clears it. |
 | `addCustomerEmail(input)` | Mails a 6-digit code (valid 15 minutes) to the address to add or change to. Needs a sign-in within the last 30 minutes (`REAUTH_REQUIRED`); 5 per hour (`TOO_MANY_EMAIL_CODES`); only the newest code works. |
 | `verifyCustomerEmail(input)` | Proves the address with its code and makes it the verified e-mail. `INVALID_EMAIL_CODE` (wrong, expired or 5 wrong guesses), `EMAIL_IN_USE` (another customer of the site has it). 10 wrong guesses at one address in 24 hours lock it for that customer, and 100 from all customers together lock it for everyone, until they age out. |
 | `exportMe` | Everything held about the customer, as JSON. |
@@ -165,7 +165,8 @@ is a decimal string, so parse it as a decimal and never as a float. Sign-ups for
 
 ## Community and Discord
 
-With the Community add-on, a signed-in customer can connect Discord and get the site's community role.
+With the Community add-on (the `COMMUNITY` module), a signed-in customer can connect Discord and get the site's
+community role. Without the add-on, `myCommunity` returns `enabled: false`.
 
 - `myCommunity` returns the card for the account page: `enabled`, `linked`, `discordUsername`, `roleName`, `hasRole` and
   `openUrl` (opens the Discord server).

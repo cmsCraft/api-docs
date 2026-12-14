@@ -9,6 +9,16 @@ production; see the [stability policy](/schema#stability-policy).
 
 ## 2026-12-13
 
+- **Changed: `locale` on `submitAdoptionRequest` and `updateMe`.** `submitAdoptionRequest` took only `en`, `cs` or `ru`
+  and refused any other value; it now takes any text up to 35 characters. In both mutations, a language the project
+  does not have becomes the project's main language (a regional code such as `en-GB` counts as `en`), so the stored
+  locale is always one of the project's own and picks the language of later e-mails to that person. `updateMe` with
+  `locale: null` clears it ([Adoption request](/guides/mutations#adoption-request),
+  [The account](/guides/client-zone-sign-in#the-account)).
+- **New: `ModuleType.COMMUNITY`, `CustomerIdentity.username` and `MainMailDtoTemplate.site_live`.** `COMMUNITY` is the
+  Community add-on's module. `username` is the account's name at the provider, when known, such as the Discord name.
+  `site_live` is the internal e-mail that tells a project's owners their site is live. None needs a change on your
+  site.
 - **Docs: client zone sign-in and account.** A new guide covers the operations a signed-in client uses, which were in
   the schema without a guide: sign-in by e-mail link or social account (`clientZoneSignIn`, `requestCustomerLogin`,
   `startCustomerLogin`, `startCustomerSocialLogin`, `redeemCustomerSocialCode`), the secure tier's second factor,

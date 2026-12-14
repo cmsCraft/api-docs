@@ -202,4 +202,8 @@ mutation Adopt($input: PublicCreateAdoptionRequestInput!) {
 }
 ```
 
+`locale` is optional and picks the language of the e-mails sent to the requester. A language your project does not
+have becomes the project's main language, and a regional code such as `en-GB` counts as `en`. Any text up to 35
+characters is accepted, so the request is not refused for an unknown language.
+
 `isPetAvailableForAdoption(petId)` tells you beforehand whether the pet can still be requested.
