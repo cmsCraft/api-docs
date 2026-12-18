@@ -960,6 +960,8 @@ enum MainMailDtoTemplate {
   shop_withdrawal_received
   shop_withdrawal_request
   site_live
+  support_ticket_requester
+  support_ticket_staff
   test_copy
   welcome
 }
