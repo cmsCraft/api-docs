@@ -1180,9 +1180,9 @@ type MyRegistrationPage {
 
 type NewsletterType {
   createdAt: DateTime!
-  defaultFromEmail: String
-  defaultFromName: String
-  defaultReplyTo: String
+  defaultFromEmail: String @deprecated(reason: "Always null: the sender settings are for staff, not for visitors. Removed after 2027-03-15.")
+  defaultFromName: String @deprecated(reason: "Always null: the sender settings are for staff, not for visitors. Removed after 2027-03-15.")
+  defaultReplyTo: String @deprecated(reason: "Always null: the sender settings are for staff, not for visitors. Removed after 2027-03-15.")
   deletedAt: DateTime
   description: String
   id: Int!
