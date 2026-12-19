@@ -933,6 +933,10 @@ enum MainMailDtoTemplate {
   shelter_adoption_status
   shelter_contact
   shelter_newsletter
+  shelter_schedule_registration
+  shelter_schedule_registration_reminder
+  shelter_schedule_registration_staff
+  shelter_schedule_registration_update
   shelter_shop_low_stock
   shelter_shop_new_order
   shelter_shop_order_cancelled
