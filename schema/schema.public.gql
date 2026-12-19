@@ -779,6 +779,7 @@ enum EntityType {
   SITE_SETTING
   SLOT
   SUBSCRIPTION
+  SUPPORT_TICKET
   TAG
   USER
 }
