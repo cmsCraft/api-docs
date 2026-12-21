@@ -892,6 +892,8 @@ enum MainMailDtoMailLanguage {
 }
 
 enum MainMailDtoTemplate {
+  billing_module_expiring
+  billing_subscription_cancelled
   contact
   creator_newsletter
   creator_newsletter_welcome
