@@ -82,9 +82,11 @@ refused from a browser on any origin but `localhost` and `127.0.0.1` (`DEV_TOKEN
 
 The starter lists the items of the shared collection `posts`, renders one by its slug, and refreshes its cache when an
 editor saves. It reads them with [Site content](/guides/site-content) queries (`publicSiteCollectionPage` and
-`publicSiteCollectionItem`). The site declares which collections exist; a site built from a cms-craft template declares
-`posts` already. Add a few posts in the admin panel and publish them to see them listed. A project without a declared
-`posts` collection answers `null`, and the starter then stops with an error that says so. The field names below
+`publicSiteCollectionItem`). The site declares which collections exist, and this starter needs one named `posts`. Sites
+built from the shelter, services and content-maker templates declare it. Add a few posts in the admin panel and
+publish them to see them listed. A project without a declared `posts` collection answers `null`, and the starter then
+stops with an error that says so; until your project has a declaration (ask us), read its pages and posts with the
+[legacy contents queries](/guides/querying-content#pages-and-posts-contents-legacy). The field names below
 (`title`, `slug`, `excerpt`, `body`) are the ones a typical `posts` collection declares; use the names your site
 declares.
 
@@ -302,7 +304,7 @@ const posts = page.items
 		<ul>
 			{posts.map((post) => (
 				<li>
-					<a href={`/${post.slug}`}>{post.fields.title}</a>
+					{post.slug ? <a href={`/${post.slug}`}>{post.fields.title}</a> : post.fields.title}
 					<p>{post.fields.excerpt}</p>
 				</li>
 			))}
@@ -318,7 +320,7 @@ A statically built Astro site shows new content after its next build. To refresh
 ## Next steps
 
 - [Site content](/guides/site-content): the pages and collections your site declares, in full
-- [Querying content](/guides/querying-content): project info, products, categories, pets
+- [Querying content](/guides/querying-content): project info, products, categories, pets, and the legacy contents queries
 - [Form mutations](/guides/mutations): contact form, newsletter, orders
 - [Schema & types](/schema): download the schema and generate TypeScript types
 - [Errors & limits](/errors): error codes, rate limits, usage, query limits

@@ -15,7 +15,7 @@ The paginated list queries take a `PageOptionsInput` and return a page object wi
 
 The two legacy rows list contents ([Pages and posts](/guides/querying-content#pages-and-posts-contents-legacy)). A
 collection of [Site content](/guides/site-content#a-page-of-a-collection) pages differently: `page` and `limit`
-(1 to 100) arguments, and `{ items, total }` as the answer.
+(1 to 100; a value outside the range is clamped, not an error) arguments, and `{ items, total }` as the answer.
 
 ```graphql
 query Products($page: Int!) {
