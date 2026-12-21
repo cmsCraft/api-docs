@@ -18,8 +18,13 @@ query Languages {
 
 ## Picking a translation
 
-Translatable records (contents, products, categories, pets, the project itself…) have a `translations` list. Each
-translation names its language; pick the one for the visitor's locale and fall back to the project's main language:
+[Site content](/guides/site-content) needs no picking: you pass `locale`, and each field is served in it, with the
+project's main language as the fallback ([Field values](/guides/site-content#field-values)).
+
+Other translatable records (products, categories, pets, the project itself, and the legacy contents) have a
+`translations` list. Each translation names its language; pick the one for the visitor's locale and fall back to the
+project's main language. This example is a legacy content (see
+[Pages and posts](/guides/querying-content#pages-and-posts-contents-legacy)):
 
 ```graphql
 query Page($seoUrl: String!) {
@@ -45,8 +50,11 @@ A record may not have a translation for every language, so always keep a fallbac
 
 ## Filtering lists by language
 
-`getPublicContentsByTags` takes a `locale` in its input: it then returns only contents that have a translation in that
-language (their `translations` list still contains every language).
+For [site content](/guides/site-content), `publicSiteCollectionPage` takes `where: { translatedOnly: true }` to keep
+only the items whose title is stored in `locale`.
+
+The legacy `getPublicContentsByTags` takes a `locale` in its input: it then returns only contents that have a
+translation in that language (their `translations` list still contains every language).
 
 ```graphql
 query CzechPosts {

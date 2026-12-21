@@ -80,10 +80,13 @@ refused from a browser on any origin but `localhost` and `127.0.0.1` (`DEV_TOKEN
 
 ## 4. A complete starter
 
-The starter lists the posts tagged `blog`, renders one page by its SEO URL, and refreshes its cache when an editor
-saves. Tag a few contents `blog` in the admin panel to see them listed, and give each post an SEO URL: in the admin,
-open the content, switch **Is page** on, then fill **SEO URL** (when creating a content, fill the **Seo-url** field).
-Without an SEO URL a post is listed as plain text and its page cannot be reached.
+The starter lists the items of the shared collection `posts`, renders one by its slug, and refreshes its cache when an
+editor saves. It reads them with [Site content](/guides/site-content) queries (`publicSiteCollectionPage` and
+`publicSiteCollectionItem`). The site declares which collections exist; a site built from a cms-craft template declares
+`posts` already. Add a few posts in the admin panel and publish them to see them listed. A project without a declared
+`posts` collection answers `null`, and the starter then stops with an error that says so. The field names below
+(`title`, `slug`, `excerpt`, `body`) are the ones a typical `posts` collection declares; use the names your site
+declares.
 
 ### Next.js (App Router)
 
@@ -102,11 +105,11 @@ export class CmsError extends Error {
 	constructor(readonly errors: CmsErrorEntry[]) {
 		super(`cms-craft: ${errors.map((error) => error.message).join('; ')}`)
 	}
-
-	get isNotFound(): boolean {
-		return this.errors.some((error) => error.extensions?.code === 'NOT_FOUND')
-	}
 }
+
+// One of the project's languages. Content is served in it, with the project's main language as the
+// fallback, so the starter needs no translation picker.
+export const LOCALE = 'en'
 
 export const cmsQuery = async <T>(
 	query: string,
@@ -129,60 +132,57 @@ export const cmsQuery = async <T>(
 	return body.data
 }
 
-export interface Translation {
-	language: { locale: string }
+// Site content queries answer JSON, so describe the part you read.
+export interface PostFields {
 	title: string
-	description: string | null
+	slug: string
+	excerpt?: string
+	body?: unknown
 }
 
-// Pick the visitor's language, fall back to the first translation.
-export const pickTranslation = <T extends Translation>(translations: T[] | null, locale: string): T | undefined =>
-	translations?.find((translation) => translation.language.locale === locale) ?? translations?.[0]
+export interface PostItem {
+	key: string
+	slug: string | null
+	publishDate: string
+	fields: PostFields
+}
 ```
 
 ```tsx filename="app/page.tsx"
 import Link from 'next/link'
-import { cmsQuery, pickTranslation, type Translation } from '@/lib/cms'
+import { cmsQuery, LOCALE, type PostItem } from '@/lib/cms'
 
+// The answer is JSON, so the query has no selection set. `fields` limits what each item carries; the title and slug
+// always come.
 const POSTS_QUERY = `
-	query Posts {
-		getPublicContentsByTags(
-			getContentByTagsInput: { tags: ["blog"] }
-			pageOptionsDto: { page: 1, limit: 20, order: DESC }
-		) {
-			data {
-				id
-				seoUrl
-				publishDate
-				translations { language { locale } title description }
-			}
-		}
+	query Posts($locale: String!) {
+		publicSiteCollectionPage(scope: "collections.posts", locale: $locale, page: 1, limit: 20, fields: ["excerpt"])
 	}
 `
 
 interface PostsData {
-	getPublicContentsByTags: {
-		data: { id: number; seoUrl: string | null; publishDate: string; translations: Translation[] | null }[]
-	}
+	// null when the project does not declare collections.posts, or does not have the locale
+	publicSiteCollectionPage: { items: PostItem[]; total: number } | null
 }
 
 const HomePage = async () => {
-	// `content` is sent whenever any content is saved, `tag` when tags change.
-	const { getPublicContentsByTags } = await cmsQuery<PostsData>(POSTS_QUERY, { tags: ['content', 'tag'] })
+	// cms-craft sends `site-collection-posts` whenever a post is saved or goes live.
+	const { publicSiteCollectionPage: page } = await cmsQuery<PostsData>(POSTS_QUERY, {
+		variables: { locale: LOCALE },
+		tags: ['site-collection-posts']
+	})
+	if (!page) throw new Error(`collections.posts is not declared for this project, or it has no "${LOCALE}" language`)
 
 	return (
 		<main>
 			<h1>Blog</h1>
 			<ul>
-				{getPublicContentsByTags.data.map((post) => {
-					const translation = pickTranslation(post.translations, 'en')
-					return (
-						<li key={post.id}>
-							{post.seoUrl ? <Link href={`/${post.seoUrl}`}>{translation?.title}</Link> : translation?.title}
-							<p>{translation?.description}</p>
-						</li>
-					)
-				})}
+				{page.items.map((post) => (
+					<li key={post.key}>
+						{post.slug ? <Link href={`/${post.slug}`}>{post.fields.title}</Link> : post.fields.title}
+						<p>{post.fields.excerpt}</p>
+					</li>
+				))}
 			</ul>
 		</main>
 	)
@@ -193,48 +193,41 @@ export default HomePage
 
 ```tsx filename="app/[slug]/page.tsx"
 import { notFound } from 'next/navigation'
-import { CmsError, cmsQuery, pickTranslation, type Translation } from '@/lib/cms'
+import { cmsQuery, LOCALE, type PostItem } from '@/lib/cms'
 
-const PAGE_QUERY = `
-	query Page($seoUrl: String!) {
-		getPublicContentBySeoUrl(seoUrl: $seoUrl) {
-			id
-			translations { language { locale } title description message }
-		}
+const POST_QUERY = `
+	query Post($slug: String!, $locale: String!) {
+		publicSiteCollectionItem(scope: "collections.posts", slug: $slug, locale: $locale)
 	}
 `
 
-interface PageData {
-	getPublicContentBySeoUrl: { id: number; translations: (Translation & { message: string | null })[] | null }
+interface PostData {
+	// null when no shown item has this slug
+	publicSiteCollectionItem: PostItem | null
 }
 
 // Allow this page to wait for the CMS on each request (Next 16 Cache Components)
 export const instant = false
 
-const ContentPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
+const PostPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
 	const { slug } = await params
-	let data: PageData
-	try {
-		data = await cmsQuery<PageData>(PAGE_QUERY, {
-			variables: { seoUrl: slug },
-			tags: ['content', `content-slug-${slug}`]
-		})
-	} catch (error) {
-		if (error instanceof CmsError && error.isNotFound) notFound()
-		throw error
-	}
-	const translation = pickTranslation(data.getPublicContentBySeoUrl.translations, 'en')
+	// Every post save also sends the collection's tag, so it covers a read by slug.
+	const { publicSiteCollectionItem: post } = await cmsQuery<PostData>(POST_QUERY, {
+		variables: { slug, locale: LOCALE },
+		tags: ['site-collection-posts']
+	})
+	if (!post) notFound()
 
 	return (
 		<main>
-			<h1>{translation?.title}</h1>
-			<p>{translation?.description}</p>
-			{/* `message` is the rich-text body: a Tiptap document as a JSON string. Render it with a Tiptap renderer. */}
+			<h1>{post.fields.title}</h1>
+			<p>{post.fields.excerpt}</p>
+			{/* `fields.body` is the rich-text body: a Tiptap document as JSON. Render it with a Tiptap renderer. */}
 		</main>
 	)
 }
 
-export default ContentPage
+export default PostPage
 ```
 
 ```ts filename="app/api/revalidate/route.ts"
@@ -281,17 +274,8 @@ adapter), so the token never reaches the browser. Use the same `.env` variables.
 ```astro filename="src/pages/index.astro"
 ---
 const POSTS_QUERY = `
-	query Posts {
-		getPublicContentsByTags(
-			getContentByTagsInput: { tags: ["blog"] }
-			pageOptionsDto: { page: 1, limit: 20, order: DESC }
-		) {
-			data {
-				id
-				seoUrl
-				translations { language { locale } title description }
-			}
-		}
+	query Posts($locale: String!) {
+		publicSiteCollectionPage(scope: "collections.posts", locale: $locale, page: 1, limit: 20, fields: ["excerpt"])
 	}
 `
 
@@ -301,16 +285,15 @@ const response = await fetch(import.meta.env.CMS_API_URL, {
 		'Content-Type': 'application/json',
 		'project-auth': import.meta.env.CMS_PROJECT_TOKEN
 	},
-	body: JSON.stringify({ query: POSTS_QUERY })
+	body: JSON.stringify({ query: POSTS_QUERY, variables: { locale: 'en' } })
 })
 const { data, errors } = await response.json()
 if (errors?.length) throw new Error(errors.map((error) => error.message).join('; '))
 
-const posts = data.getPublicContentsByTags.data.map((post) => ({
-	id: post.id,
-	seoUrl: post.seoUrl,
-	translation: post.translations?.find((t) => t.language.locale === 'en') ?? post.translations?.[0]
-}))
+// null when the project does not declare collections.posts, or does not have the locale
+const page = data.publicSiteCollectionPage
+if (!page) throw new Error('collections.posts is not declared for this project, or it has no "en" language')
+const posts = page.items
 ---
 
 <html lang="en">
@@ -319,8 +302,8 @@ const posts = data.getPublicContentsByTags.data.map((post) => ({
 		<ul>
 			{posts.map((post) => (
 				<li>
-					<a href={`/${post.seoUrl}`}>{post.translation?.title}</a>
-					<p>{post.translation?.description}</p>
+					<a href={`/${post.slug}`}>{post.fields.title}</a>
+					<p>{post.fields.excerpt}</p>
 				</li>
 			))}
 		</ul>
@@ -334,7 +317,8 @@ A statically built Astro site shows new content after its next build. To refresh
 
 ## Next steps
 
-- [Querying content](/guides/querying-content): pages, posts, products, categories
+- [Site content](/guides/site-content): the pages and collections your site declares, in full
+- [Querying content](/guides/querying-content): project info, products, categories, pets
 - [Form mutations](/guides/mutations): contact form, newsletter, orders
 - [Schema & types](/schema): download the schema and generate TypeScript types
 - [Errors & limits](/errors): error codes, rate limits, usage, query limits

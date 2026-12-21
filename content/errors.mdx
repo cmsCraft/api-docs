@@ -122,7 +122,9 @@ Module not enabled:
 }
 ```
 
-Not found (for example `getPublicContentBySeoUrl` with an unknown URL):
+Not found (for example the legacy `getPublicContentBySeoUrl` with an unknown URL). The
+[site content](/guides/site-content) queries do not fail here: they answer `null` for an item, scope or locale that does
+not exist.
 
 ```json
 {
