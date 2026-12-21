@@ -51,23 +51,22 @@ export default config
 
 An operation to generate types for:
 
-```graphql filename="src/queries/post.graphql"
-query PostBySeoUrl($seoUrl: String!) {
-  getPublicContentBySeoUrl(seoUrl: $seoUrl) {
-    id
-    publishDate
-    translations {
-      language { locale }
-      title
-      description
-    }
+```graphql filename="src/queries/project.graphql"
+query ProjectInfo {
+  publicProjectInfo {
+    name
+    mainLanguage { locale }
+    availableLanguages { locale }
   }
 }
 ```
 
-Run `npx graphql-codegen`. `src/generated/cms.ts` then exports `PostBySeoUrlQuery` and `PostBySeoUrlQueryVariables`,
-which you pass to your fetch helper (for example `cmsQuery<PostBySeoUrlQuery>(…)` from the
+Run `npx graphql-codegen`. `src/generated/cms.ts` then exports `ProjectInfoQuery` and `ProjectInfoQueryVariables`,
+which you pass to your fetch helper (for example `cmsQuery<ProjectInfoQuery>(…)` from the
 [Quickstart](/getting-started)). Re-run it when the [Changelog](/changelog) announces a schema change.
+
+The [site content](/guides/site-content) queries answer `JSON`, which the config above types as `unknown`, and they
+have no selection set for codegen to read. Describe the part you read in your own types, as the Quickstart does.
 
 ## Stability policy
 
