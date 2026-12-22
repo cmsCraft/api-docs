@@ -1535,7 +1535,7 @@ type ProjectTranslations {
 type ProjectType {
   availableCurrencies: [CurrencyType!]
   availableLanguages: [LanguageType!]
-  contents: [Content!] @deprecated(reason: "Always empty; removed in CMS-626 stage 2")
+  contents: [Content!] @deprecated(reason: "Always empty; read a collection with publicSiteContent. Removed no earlier than 2027-03-31.")
   createdAt: DateTime!
   deletedAt: DateTime
   domainUrls: [ProjectDomainsType!]
@@ -1980,9 +1980,9 @@ type Query {
 
   """Download my data: everything held about the signed-in Customer (JSON)"""
   exportMe: JSON!
-  getPublicContentById(contentId: Int!): Content!
-  getPublicContentBySeoUrl(seoUrl: String!): Content!
-  getPublicContentsByTags(getContentByTagsInput: GetContentByTagsInput!, pageOptionsDto: PageOptionsInput!): ContentsPage!
+  getPublicContentById(contentId: Int!): Content! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionItem (one item by slug) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
+  getPublicContentBySeoUrl(seoUrl: String!): Content! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionItem (one item by slug) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
+  getPublicContentsByTags(getContentByTagsInput: GetContentByTagsInput!, pageOptionsDto: PageOptionsInput!): ContentsPage! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionPage (a newest-first collection, paged, filtered by category or author) or publicSiteContent (a page or a whole collection). There is no tag or activity filter. Removed no earlier than 2027-03-31.")
 
   """Get donation configs with QR data for a project"""
   getPublicDonationInfo(amount: Float, currency: String, locale: String, message: String): [DonationInfo!]!
@@ -2043,7 +2043,7 @@ type Query {
 
   """Get post (blog) categories"""
   postCategories: [Category!]!
-  projectContents(pageOptionInput: PageOptionsInput!): ContentsPage!
+  projectContents(pageOptionInput: PageOptionsInput!): ContentsPage! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionPage (a newest-first collection, paged) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
   projectSeoVerification: [ProjectSeoVerificationType!]!
 
   """Get booking by reference code"""
@@ -2384,9 +2384,11 @@ type SitemapData {
   categories: [SitemapEntry!]!
 
   """Content/article pages"""
-  contents: [SitemapEntry!]!
+  contents: [SitemapEntry!]! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionSlugs (every slug of a collection); old content entries in pages are removed with this field. Removed no earlier than 2027-03-31.")
 
-  """Static pages (from categories/products with isPage=true)"""
+  """
+  Static pages: categories and products with isPage=true, and old Contents with isPage=true (removed with contents)
+  """
   pages: [SitemapEntry!]!
 
   """Product pages"""
