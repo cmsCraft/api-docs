@@ -1,4 +1,6 @@
-# Single package, no workspace: this file only holds settings.
+# Single package: this file holds settings. `packages` stays so that pnpm 9 accepts the file too.
+packages:
+  - '.'
 
 # Do not take a release published < 3 days ago, except our own @cmscraft packages.
 minimumReleaseAge: 4320
