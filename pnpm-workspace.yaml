@@ -1,0 +1,6 @@
+# Single package, no workspace: this file only holds settings.
+
+# Do not take a release published < 3 days ago, except our own @cmscraft packages.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@cmscraft/*'
