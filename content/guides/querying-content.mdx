@@ -81,6 +81,20 @@ query Posts($page: Int!) {
 contents marked as activities, and `locale` (see [Localization](/guides/localization)). It needs `tags`, `isActivity`
 or both; with neither it fails with `Provide tags, isActivity, or both`.
 
+To list all contents rather than by tag, use `projectContents`, also [paginated](/guides/pagination):
+
+```graphql
+query AllContents($page: Int!) {
+  projectContents(pageOptionInput: { page: $page, limit: 10, order: DESC }) {
+    data { id seoUrl isPage publishDate }
+    meta { page pageCount hasNextPage }
+  }
+}
+```
+
+Do not look for them on a nested `project`: `ProjectType.contents` (such as `Content.project.contents`) is deprecated
+and holds nothing. On `/graphql/public` a nested `project` answers only `id` and `ogImage`, so `contents` is `null`.
+
 Blog categories and authors:
 
 ```graphql
