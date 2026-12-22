@@ -952,6 +952,10 @@ enum MainMailDtoTemplate {
   password_reset
   project_invitation
   request_decision
+  reservation_cancelled
+  reservation_confirmation
+  reservation_reminder
+  reservation_staff
   schedule_registration
   schedule_registration_reminder
   schedule_registration_staff
@@ -994,10 +998,13 @@ enum MainMailDtoTemplate {
   shop_ready_for_pickup
   shop_withdrawal_received
   shop_withdrawal_request
+  site_kept
   site_live
   support_ticket_requester
   support_ticket_staff
   test_copy
+  trial_days_left
+  trial_site
   welcome
 }
 
