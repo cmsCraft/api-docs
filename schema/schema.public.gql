@@ -1535,7 +1535,7 @@ type ProjectTranslations {
 type ProjectType {
   availableCurrencies: [CurrencyType!]
   availableLanguages: [LanguageType!]
-  contents: [Content!]
+  contents: [Content!] @deprecated(reason: "Always empty; removed in CMS-626 stage 2")
   createdAt: DateTime!
   deletedAt: DateTime
   domainUrls: [ProjectDomainsType!]
