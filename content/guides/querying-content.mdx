@@ -92,8 +92,12 @@ query AllContents($page: Int!) {
 }
 ```
 
-Do not look for them on a nested `project`: `ProjectType.contents` (such as `Content.project.contents`) is deprecated
-and holds nothing. On `/graphql/public` a nested `project` answers only `id` and `ogImage`, so `contents` is `null`.
+`projectContents` does not load `translations`, `tags`, `contentFiles` or `seoImage`, so do not select them there. For
+titles and text use `getPublicContentsByTags`, or read each content with `getPublicContentBySeoUrl`.
+
+Do not look for contents on a nested `project`: `ProjectType.contents` (such as `Content.project.contents`) is
+deprecated and holds nothing. On `/graphql/public` a nested `project` is only a reference (select its `id`), so
+`contents` is `null`. Read the project's own data with `publicProjectInfo`.
 
 Blog categories and authors:
 

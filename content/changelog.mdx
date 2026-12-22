@@ -10,8 +10,8 @@ production; see the [stability policy](/schema#stability-policy).
 ## 2026-12-21
 
 - **Deprecated: `ProjectType.contents`**, the `contents` field of a nested `project` (such as `Content.project`). It
-  holds no content: on `/graphql/public` a nested `project` answers only `id` and `ogImage`, so `contents` is `null`.
-  To list contents, use `projectContents` or `getPublicContentsByTags`
+  holds no content: on `/graphql/public` a nested `project` is only a reference, so `contents` is `null`. To list
+  contents, use `getPublicContentsByTags`, or `projectContents` for all of them without translations, tags or files
   ([Pages and posts](/guides/querying-content#pages-and-posts-contents-legacy)); new sites use
   [Site content](/guides/site-content). Nothing answers differently today. The field will be removed from the schema,
   no earlier than 2027-03-21 ([stability policy](/schema#stability-policy)).
