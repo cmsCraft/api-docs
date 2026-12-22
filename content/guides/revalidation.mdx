@@ -34,7 +34,7 @@ For a change to one record, the tags are the record's type, `<type>-<id>` and, w
 
 | Saved | Tags sent |
 |---|---|
-| A page or post | `content`, `content-42`, `content-slug-about-us` (the slug is the content's SEO URL) |
+| A legacy content (page or post) | `content`, `content-42`, `content-slug-about-us` (the slug is the content's SEO URL) |
 | A product | `product`, `product-7`, `product-slug-mini-excavator` |
 | A category | `category`, `category-3`, `category-slug-excavators` |
 | A pet | `pet`, `pet-12`, `pet-slug-rex` |
@@ -52,9 +52,9 @@ Other types you may receive: `author`, `newsletter`, `file`, `donation_config`, 
 author is renamed). When a whole site is refreshed by hand, every type is sent at once, with `site-settings`,
 `site-texts` and the tag of every declared page and shared collection. Ignore tags you do not use.
 
-So tag your cached fetches the same way: a list of posts with `content` (and `tag` if you filter by tags), a single
-page with `content-slug-<seoUrl>` or `content-<id>`, a product page with `product-slug-<slug>`. [Site content](/guides/site-content#caching) reads use their own tags
-(`site-page-<page>`, `site-collection-<key>`).
+So tag your cached fetches the same way: a list of legacy contents with `content` (and `tag` if you filter by tags), a
+single one with `content-slug-<seoUrl>` or `content-<id>`, a product page with `product-slug-<slug>`.
+[Site content](/guides/site-content#caching) reads use their own tags (`site-page-<page>`, `site-collection-<key>`).
 
 ## Domains
 

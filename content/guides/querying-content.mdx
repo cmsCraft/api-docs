@@ -31,7 +31,9 @@ query Project {
 > They keep working until then. Use [Site content](/guides/site-content): `publicSiteContent`,
 > `publicSiteCollectionPage`, `publicSiteCollectionItem` and `publicSiteCollectionSlugs` read the pages and
 > collections your site declares, and the [Quickstart](/getting-started) starter uses them. They do not read the
-> legacy contents, so move your content there first. The rest of this section is for sites that have not moved yet.
+> legacy contents, so move your content there first. Your project needs a site declaration for that: sites built from
+> the shelter, services and content-maker templates have one, otherwise ask us. The rest of this section is for sites
+> that have not moved yet.
 
 A **content** is a page or a post, with one translation per language. Fetch one by its SEO URL:
 
@@ -99,7 +101,9 @@ Do not look for contents on a nested `project`: `ProjectType.contents` (such as 
 deprecated and holds nothing. On `/graphql/public` a nested `project` is only a reference (select its `id`), so
 `contents` is `null`. Read the project's own data with `publicProjectInfo`.
 
-Blog categories and authors:
+## Blog categories and authors
+
+Not deprecated. Their slugs are also what a [site content](/guides/site-content#filters) collection filters by.
 
 ```graphql
 query BlogMeta {
@@ -145,8 +149,12 @@ query Sitemap {
 }
 ```
 
-Add your [site content](/guides/site-content) collections with `publicSiteCollectionSlugs`, and the routes of your
-pages from your own code. `sitemapData.contents` (legacy contents) is deprecated.
+`sitemapData.contents` (legacy contents) is deprecated. Until it is removed, `pages` also lists the legacy contents
+marked as pages; skip those once you have moved.
+
+Add your [site content](/guides/site-content) collections with
+[`publicSiteCollectionSlugs`](/guides/site-content#slugs-for-a-sitemap), one call per collection: build each URL from
+`slug` and `locales`, and leave out items with `noindex: true`. Add the routes of your pages from your own code.
 
 ## Pets
 
