@@ -1001,6 +1001,7 @@ enum MainMailDtoTemplate {
   shop_withdrawal_request
   site_kept
   site_live
+  site_order
   support_ticket_requester
   support_ticket_staff
   test_copy
