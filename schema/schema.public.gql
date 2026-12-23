@@ -920,6 +920,7 @@ enum MainMailDtoMailLanguage {
 }
 
 enum MainMailDtoTemplate {
+  account_security
   billing_module_expiring
   billing_subscription_cancelled
   contact
