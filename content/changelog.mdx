@@ -7,6 +7,11 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-23
+
+- **New: `MainMailDtoTemplate` values** `account_security` and `site_order`, internal e-mails about a change to how a
+  cms-craft account signs in and about a website ordered from cms-craft. Nothing to change in your site.
+
 ## 2026-12-22
 
 - **Deprecated: the legacy content reads** `getPublicContentById`, `getPublicContentBySeoUrl`,
@@ -27,6 +32,15 @@ production; see the [stability policy](/schema#stability-policy).
 
   `publicSiteCollectionPage` serves newest-first collections; read a manually ordered one with `publicSiteContent`.
   Site content has no read by numeric id and no tag or activity filter.
+- **New: `ModuleType.RESERVATIONS`, `EntityType.RESERVATION` and the reservation operations.**
+  `publicReservationSetup`, `publicReservationTimes`, `createReservation`, `publicReservationByToken` and
+  `cancelReservationByToken`, with their types, belong to an online reservations module. The guides do not cover it;
+  nothing to change in your site.
+- **New: `MainMailDtoTemplate` values** `reservation_confirmation`, `reservation_reminder`, `reservation_cancelled`,
+  `reservation_staff`, `trial_site`, `trial_days_left` and `site_kept`, internal e-mails of the reservations module and
+  about trial websites. Keep sending `contact` in `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
+- **Changed: `sendContactRequest` on a trial project.** It mails nothing and keeps 20 requests at most; later ones are
+  dropped and still answer `true` ([Contact form](/guides/mutations#contact-form)).
 
 ## 2026-12-21
 

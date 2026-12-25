@@ -74,6 +74,7 @@ mutation Contact($mailInput: MailInputType!) {
 - The deprecated `to` field is ignored: mail goes only to the project's contact recipients. A project without any
   fails with `CONTACT_RECIPIENTS_NOT_CONFIGURED`.
 - A public demo project stores and mails nothing, and still returns `true`.
+- A trial project mails nothing and keeps 20 requests at most; later ones are dropped and still return `true`.
 - Returns `true`.
 
 ## Newsletter
