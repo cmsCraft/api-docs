@@ -1135,7 +1135,7 @@ type Mutation {
   updateMyAttributes(input: UpdateMyAttributesInput!): Customer!
 
   """
-  Prove the address with its code; it becomes the verified e-mail. INVALID_EMAIL_CODE (wrong, expired, or 5 wrong guesses), EMAIL_IN_USE (another Customer of this site has it). 10 wrong guesses at one address in 24 h lock it for that Customer, 100 from all Customers together lock it for everyone, until they age out
+  Prove the address with its code; it becomes the verified e-mail. INVALID_EMAIL_CODE (wrong, expired, or 5 wrong guesses), EMAIL_IN_USE (another Customer of this site has it). 5 wrong guesses at one address in 24 h lock it for that Customer, 100 from all Customers together lock it for everyone, until they age out
   """
   verifyCustomerEmail(input: VerifyCustomerEmailInput!): Customer!
 }
