@@ -27,10 +27,13 @@ query Project {
 
 ## Pages and posts (contents), legacy
 
-> **Legacy.** Start new sites on [Site content](/guides/site-content): `publicSiteContent`,
-> `publicSiteCollectionPage` and `publicSiteCollectionItem` read the pages and collections your site declares, and
-> the [Quickstart](/getting-started) starter uses them. The queries below keep working for sites that already use
-> them. A change to them will be announced in the [Changelog](/changelog) first.
+> **Deprecated.** These queries are removed no earlier than 2027-03-31 ([stability policy](/schema#stability-policy)).
+> They keep working until then. Use [Site content](/guides/site-content): `publicSiteContent`,
+> `publicSiteCollectionPage`, `publicSiteCollectionItem` and `publicSiteCollectionSlugs` read the pages and
+> collections your site declares, and the [Quickstart](/getting-started) starter uses them. They do not read the
+> legacy contents, so move your content there first. Your project needs a site declaration for that: sites built from
+> the shelter, services and content-maker templates have one, otherwise ask us. The rest of this section is for sites
+> that have not moved yet.
 
 A **content** is a page or a post, with one translation per language. Fetch one by its SEO URL:
 
@@ -92,14 +95,15 @@ query AllContents($page: Int!) {
 }
 ```
 
-`projectContents` does not load `translations`, `tags`, `contentFiles` or `seoImage`, so do not select them there. For
-titles and text use `getPublicContentsByTags`, or read each content with `getPublicContentBySeoUrl`.
+`projectContents` does not load `translations`, `tags`, `contentFiles` or `seoImage`, so do not select them there.
 
 Do not look for contents on a nested `project`: `ProjectType.contents` (such as `Content.project.contents`) is
 deprecated and holds nothing. On `/graphql/public` a nested `project` is only a reference (select its `id`), so
 `contents` is `null`. Read the project's own data with `publicProjectInfo`.
 
-Blog categories and authors:
+## Blog categories and authors
+
+Not deprecated. Their slugs are also what a [site content](/guides/site-content#filters) collection filters by.
 
 ```graphql
 query BlogMeta {
@@ -133,18 +137,24 @@ One product by slug: `publicProduct(slug: "…")`. Several at once: `publicProdu
 
 ## Sitemap
 
-Everything that should be in your `sitemap.xml`, in one query:
+Products, categories and their pages for your `sitemap.xml`, in one query:
 
 ```graphql
 query Sitemap {
   sitemapData {
     pages { url updatedAt changefreq priority }
-    contents { url updatedAt changefreq priority }
     categories { url updatedAt changefreq priority }
     products { url updatedAt changefreq priority }
   }
 }
 ```
+
+`sitemapData.contents` (legacy contents) is deprecated. Until it is removed, `pages` also lists the legacy contents
+marked as pages; skip those once you have moved.
+
+Add your [site content](/guides/site-content) collections with
+[`publicSiteCollectionSlugs`](/guides/site-content#slugs-for-a-sitemap), one call per collection: build each URL from
+`slug` and `locales`, and leave out items with `noindex: true`. Add the routes of your pages from your own code.
 
 ## Pets
 

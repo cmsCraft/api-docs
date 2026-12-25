@@ -7,14 +7,33 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-22
+
+- **Deprecated: the legacy content reads** `getPublicContentById`, `getPublicContentBySeoUrl`,
+  `getPublicContentsByTags`, `projectContents` and the `contents` field of `sitemapData`. They keep answering as before
+  and will be removed no earlier than 2027-03-31 ([stability policy](/schema#stability-policy)). `sitemapData` itself
+  and its `products`, `categories` and `pages` stay; the legacy content entries listed under `pages` are removed
+  together with `contents`.
+- **What to use instead:** [Site content](/guides/site-content). It reads the pages and collections your site declares,
+  not the legacy contents, so move the content there first. Your project needs a site declaration for that: sites built
+  from the shelter, services and content-maker templates have one, otherwise ask us.
+
+  | Legacy read | Use |
+  |---|---|
+  | `getPublicContentBySeoUrl`, `getPublicContentById` | `publicSiteCollectionItem` (one item, by slug) or `publicSiteContent` (a page) |
+  | `getPublicContentsByTags` | `publicSiteCollectionPage` (filters by category and author) or `publicSiteContent` |
+  | `projectContents` | `publicSiteCollectionPage` or `publicSiteContent` |
+  | `sitemapData { contents }` | `publicSiteCollectionSlugs` |
+
+  `publicSiteCollectionPage` serves newest-first collections; read a manually ordered one with `publicSiteContent`.
+  Site content has no read by numeric id and no tag or activity filter.
+
 ## 2026-12-21
 
 - **Deprecated: `ProjectType.contents`**, the `contents` field of a nested `project` (such as `Content.project`). It
   holds no content: on `/graphql/public` a nested `project` is only a reference, so `contents` is `null`. To list
-  contents, use `getPublicContentsByTags`, or `projectContents` for all of them without translations, tags or files
-  ([Pages and posts](/guides/querying-content#pages-and-posts-contents-legacy)); new sites use
-  [Site content](/guides/site-content). Nothing answers differently today. The field will be removed from the schema,
-  no earlier than 2027-03-21 ([stability policy](/schema#stability-policy)).
+  posts, use [Site content](/guides/site-content#a-page-of-a-collection). Nothing answers differently today. The field
+  will be removed from the schema, no earlier than 2027-03-31 ([stability policy](/schema#stability-policy)).
 
 ## 2026-12-13
 
