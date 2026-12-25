@@ -13,8 +13,10 @@ production; see the [stability policy](/schema#stability-policy).
   cms-craft account signs in and about a website ordered from cms-craft. Nothing to change in your site.
 - **New: `SERVICE_UNAVAILABLE`, HTTP 503.** During a temporary outage on our side, operations with a tight rate limit
   are refused with it and `Retry-After`, while ordinary reads keep working ([Errors](/errors#error-reference)).
-- **New: limits on `publicShopOrder` and `publicProductsBySlugs`** when your server forwards the visitor's IP
-  ([Rate limits](/errors#rate-limits)).
+- **New: limits on `publicShopOrder` and `publicProductsBySlugs`** when your server forwards the visitor's IP, 120 per
+  minute per visitor and 600 for the whole project by default ([Rate limits](/errors#rate-limits)).
+- **Changed: a category's hidden `parent` is `null`.** When the parent category is hidden or deleted, `parent` answers
+  `null`; it could still answer the parent's `id` before.
 
 ## 2026-12-22
 
@@ -47,8 +49,15 @@ production; see the [stability policy](/schema#stability-policy).
   project mails nothing ([Trial projects](/guides/mutations#trial-projects)).
 - **Changed: limits on form mutations and orders.** `createPublicBooking` now allows 5 per minute per IP (was 20), 20
   per day per forwarded visitor and 20 per minute and 300 per day for the whole project, and counts a forwarded visitor.
-  `sendContactRequest` allows 20 per day per forwarded visitor, and `createShopOrder` 8 per minute per forwarded visitor
-  ([Rate limits](/errors#rate-limits)).
+  `sendContactRequest` allows 20 per day per forwarded visitor, and `createShopOrder` 8 per minute per forwarded visitor.
+  These are the current defaults ([Rate limits](/errors#rate-limits)). If your server does not send `x-cz-client-ip`,
+  all your visitors now share those 5 bookings a minute, so
+  [forward the visitor's IP](/errors#forwarding-the-visitors-ip).
+- **Changed: `createPublicBooking` refuses more bookings.** One that starts more than 2 days in the past or lasts more
+  than 366 days fails with `BAD_REQUEST`. A currency the product has no rental price in, while it has one in another
+  currency, fails with `BOOKING_CURRENCY_NOT_PRICED` ([Errors](/errors#error-reference)).
+- **Changed: switched-off product attributes.** The raw `attributes` of a product leaves out keys whose attribute
+  definition is switched off, and the `attributes` filter no longer matches them.
 
 ## 2026-12-21
 

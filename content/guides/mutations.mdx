@@ -17,6 +17,8 @@ before forwarding a submission, and send the visitor's IP in `x-cz-client-ip` so
 ([Forwarding the visitor's IP](/errors#forwarding-the-visitors-ip)). The three sign-ups (newsletter, event
 registration, adoption request) also have a limit for the whole site: 30 per minute and 500 per day together.
 
+The limits below are the current defaults ([Rate limits](/errors#rate-limits)).
+
 | Mutation | Needs module | Needs `project-auth` | Rate limit per IP |
 |---|---|---|---|
 | `sendContactRequest` | (none) | yes | 5/min, 20/day per forwarded visitor |

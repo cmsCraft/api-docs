@@ -29,6 +29,7 @@ HTTP status.
 | `NOT_FOUND` | 200 | The record you asked for does not exist or is not published. |
 | `CONFLICT` | 200 | The request clashes with existing data, for example an address that is already subscribed. |
 | `CONTACT_RECIPIENTS_NOT_CONFIGURED` | 200 | `sendContactRequest` on a project with no contact recipients set up. |
+| `BOOKING_CURRENCY_NOT_PRICED` | 200 | `createPublicBooking` in a currency the product has no rental price in, while it has one in another currency. A product with no rental price at all can still be booked (price on request). |
 | `INTERNAL_SERVER_ERROR` | 200 | An unexpected error on our side. The message is `Internal server error`. |
 | `TOO_MANY_REQUESTS` | 429 | You hit a [rate limit](#rate-limits). Wait for the seconds in `Retry-After`. |
 | `SERVICE_UNAVAILABLE` | 503 | A temporary problem on our side: operations with a tight [rate limit](#rate-limits), such as the forms, are refused, while ordinary reads keep working. Wait for the seconds in `Retry-After` and send it again. |
@@ -174,7 +175,7 @@ The numbers below are the current defaults:
 | `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip) (each mutation on its own). All three together: 30 per minute and 500 per day for the whole project (per API token) |
 | `sendContactRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip); 20 per minute and 300 per day for the whole project (per API token) |
 | `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
-| `publicBookingByReference` | 5 per IP, and 60 per API token |
+| `publicBookingByReference` | 5 per IP, and 60 for the whole project (all its tokens together) |
 
 The 200-per-minute limit is counted per API token when the project is a developer project and cms-craft does not
 host its site (the usual case if you build your own frontend). Otherwise it is counted per client IP address. The
@@ -184,8 +185,9 @@ other limits are always counted per IP, or per visitor when your server
 The project-wide limits (per API token) on sign-ups, contact requests, bookings, orders and withdrawals hold however many IPs the calls come
 from: they cap what one site can send in total.
 
-A [development token](/auth#development-tokens) always has its own 200-per-minute bucket, on any project: local
-work never uses up the live site's limit, and one developer's runaway loop does not block the others.
+A [development token](/auth#development-tokens) of a developer project always has its own 200-per-minute bucket: local
+work never uses up the live site's limit, and one developer's runaway loop does not block the others. On any other
+project its requests are counted per IP address.
 
 When you go over, the response has HTTP **429**, a `Retry-After` header with the number of seconds to wait, and this
 error:
