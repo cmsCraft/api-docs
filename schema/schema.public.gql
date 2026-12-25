@@ -925,6 +925,7 @@ enum MainMailDtoTemplate {
   account_security
   billing_module_expiring
   billing_subscription_cancelled
+  connection_lost
   contact
   creator_newsletter
   creator_newsletter_welcome
