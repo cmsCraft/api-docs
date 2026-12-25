@@ -45,7 +45,7 @@ production; see the [stability policy](/schema#stability-policy).
 - **New: `MainMailDtoTemplate` values** `reservation_confirmation`, `reservation_reminder`, `reservation_cancelled`,
   `reservation_staff`, `trial_site`, `trial_days_left` and `site_kept`, internal e-mails of the reservations module and
   about trial websites. Keep sending `contact` in `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
-- **Changed: forms on a trial project.** Each keeps at most 20 entries until the project has a paid plan, and a trial
+- **Changed: forms on a trial project.** Each keeps only a limited number of entries until the project has a paid plan, and a trial
   project mails nothing ([Trial projects](/guides/mutations#trial-projects)).
 - **Changed: limits on form mutations and orders.** `createPublicBooking` now allows 5 per minute per IP (was 20), 20
   per day per forwarded visitor and 20 per minute and 300 per day for the whole project, and counts a forwarded visitor.

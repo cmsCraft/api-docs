@@ -33,9 +33,9 @@ The limits below are the current defaults ([Rate limits](/errors#rate-limits)).
 
 ## Trial projects
 
-Until it has a paid plan, a trial project keeps at most 20 entries from each of `sendContactRequest`,
-`subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` and `createPublicBooking`. Later ones are dropped,
-and the call still answers as a success.
+Until it has a paid plan, a trial project keeps only a limited number of entries from each of `sendContactRequest`,
+`subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` and `createPublicBooking`. Later ones are not
+stored, and the call still answers as a success.
 
 ## Contact form
 
@@ -82,7 +82,7 @@ mutation Contact($mailInput: MailInputType!) {
 - The deprecated `to` field is ignored: mail goes only to the project's contact recipients. A project without any
   fails with `CONTACT_RECIPIENTS_NOT_CONFIGURED`.
 - A public demo project stores and mails nothing, and still returns `true`.
-- A trial project mails nothing and keeps [20 requests at most](#trial-projects).
+- A trial project mails nothing and keeps only [a limited number of requests](#trial-projects).
 - Returns `true`.
 
 ## Newsletter
