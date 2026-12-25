@@ -22,7 +22,7 @@ registration, adoption request) also have a limit for the whole site: 30 per min
 | `sendContactRequest` | (none) | yes | 5/min, 20/day per forwarded visitor |
 | `subscribeNewsletter` | Newsletter | yes | 5/min, 20/day per forwarded visitor |
 | `unsubscribeNewsletter` | (none) | no | 5/min |
-| `createShopOrder` | E-shop (beta) | yes | 20/min |
+| `createShopOrder` | E-shop (beta) | yes | 20/min, 8/min per forwarded visitor |
 | `requestShopOrderWithdrawal` | (none) | yes | 5/min |
 | `createPublicBooking` | Bookings | yes | 5/min, 20/day per forwarded visitor |
 | `submitRegistration` | Scheduling | yes | 5/min, 20/day per forwarded visitor |
@@ -148,13 +148,15 @@ mutation Book($input: CreatePublicBookingInput!) {
     "productId": 42,
     "currencyId": 1,
     "quantity": 1,
-    "startDate": "2026-11-02T08:00:00.000Z",
-    "endDate": "2026-11-04T18:00:00.000Z",
+    "startDate": "2027-11-02T08:00:00.000Z",
+    "endDate": "2027-11-04T18:00:00.000Z",
     "customerName": "Jane Doe",
     "customerEmail": "jane@example.com"
   }
 }
 ```
+
+A booking cannot start more than 2 days in the past or last more than 366 days; either fails with `BAD_REQUEST`.
 
 ## Event registration
 

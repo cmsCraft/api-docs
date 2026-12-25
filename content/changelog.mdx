@@ -46,7 +46,7 @@ production; see the [stability policy](/schema#stability-policy).
 - **Changed: forms on a trial project.** Each keeps at most 20 entries until the project has a paid plan, and a trial
   project mails nothing ([Trial projects](/guides/mutations#trial-projects)).
 - **Changed: limits on form mutations and orders.** `createPublicBooking` now allows 5 per minute per IP (was 20), 20
-  per day per forwarded visitor and 300 per day for the whole project, and counts a forwarded visitor.
+  per day per forwarded visitor and 20 per minute and 300 per day for the whole project, and counts a forwarded visitor.
   `sendContactRequest` allows 20 per day per forwarded visitor, and `createShopOrder` 8 per minute per forwarded visitor
   ([Rate limits](/errors#rate-limits)).
 
