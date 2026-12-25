@@ -428,7 +428,9 @@ input CreateReservationInput {
   """One of the times of publicReservationTimes"""
   startAt: DateTime!
 
-  """A hidden field people leave empty. Filled = nothing is booked"""
+  """
+  Not a visitor's web address: add it to your form as a blank input kept out of sight and send whatever it holds
+  """
   website: String
 }
 
@@ -902,7 +904,7 @@ input MailInputType {
   template: MainMailDtoTemplate!
 
   """
-  Template fields. For `sendContactRequest`: `name`, `message` and one of `email` or `phone` (required; without an `email` the `phone` needs 6 to 20 digits), optional `subject`, `details` (flat string map: at most 20 keys, key ≤ 40 chars, value ≤ 500), `source` (page path or form kind, e.g. `quote`) and `locale` (any project language, e.g. `uk`; defaults to `mailLanguage`), and `website` (the honeypot: a field real visitors never see; send what a visitor typed in it, normally empty. Any text in it stores the request as spam, mails nothing and still answers `true`). The request is stored for the project (kept 365 days) before it is mailed; a public demo project stores and mails nothing, and a trial project mails nothing and keeps 20 requests at most (more still answer `true`). Unknown keys are dropped; detail keys are kept as sent (not trimmed).
+  Template fields. For `sendContactRequest`: `name`, `message` and one of `email` or `phone` (required; without an `email` the `phone` needs 6 to 20 digits), optional `subject`, `details` (flat string map: at most 20 keys, key ≤ 40 chars, value ≤ 500), `source` (page path or form kind, e.g. `quote`) and `locale` (any project language, e.g. `uk`; defaults to `mailLanguage`), and `website` (not a visitor's web address: add it to your form as a blank input kept out of sight and send whatever it holds). The request is stored for the project (kept 365 days) before it is mailed; a public demo project stores and mails nothing, and a trial project mails nothing and keeps only a limited number of requests. Unknown keys are dropped; detail keys are kept as sent (not trimmed).
   """
   templateData: JSON!
 
@@ -1030,7 +1032,7 @@ enum ModuleType {
 
 type Mutation {
   """
-  Mail a 6-digit code (valid 15 min) to an address to add or change to. Needs a session signed in within the last 30 min (REAUTH_REQUIRED). 5 per hour (TOO_MANY_EMAIL_CODES); only the newest code works. Nothing changes until verifyCustomerEmail
+  Mail a 6-digit code (valid 15 min) to an address to add or change to. Needs a session signed in within the last 30 min (REAUTH_REQUIRED). Codes are limited per hour (TOO_MANY_EMAIL_CODES); only the newest code works. Nothing changes until verifyCustomerEmail
   """
   addCustomerEmail(input: AddCustomerEmailInput!): Boolean!
   cancelRegistration(token: String!): Boolean!
@@ -1042,7 +1044,7 @@ type Mutation {
   completeCustomerDiscordLink(code: String!, verifier: String!): CustomerIdentity!
 
   """
-  The challenge's second factor → the session. Exactly one of code (6 digits from the authenticator app) and backupCode. The first good code enrols the Customer and returns backupCodes once. INVALID_SECOND_FACTOR_CODE (wrong or reused code), CHALLENGE_EXPIRED (unknown, used, older than 5 min, or its 5 tries spent), SECOND_FACTOR_LOCKED (10 wrong codes in an hour)
+  The challenge's second factor → the session. Exactly one of code (6 digits from the authenticator app) and backupCode. The first good code enrols the Customer and returns backupCodes once. INVALID_SECOND_FACTOR_CODE (wrong or reused code), CHALLENGE_EXPIRED (unknown, used, older than 5 min, or ended by wrong codes: sign in again), SECOND_FACTOR_LOCKED (too many wrong codes: try again later)
   """
   completeCustomerSecondFactor(backupCode: String, challengeToken: String!, code: String): CustomerAuthPayload!
 
@@ -1135,7 +1137,7 @@ type Mutation {
   updateMyAttributes(input: UpdateMyAttributesInput!): Customer!
 
   """
-  Prove the address with its code; it becomes the verified e-mail. INVALID_EMAIL_CODE (wrong, expired, or 5 wrong guesses), EMAIL_IN_USE (another Customer of this site has it). 5 wrong guesses at one address in 24 h lock it for that Customer, 100 from all Customers together lock it for everyone, until they age out
+  Prove the address with its code; it becomes the verified e-mail. INVALID_EMAIL_CODE (wrong, expired, or ended by wrong guesses), EMAIL_IN_USE (another Customer of this site has it). Too many wrong guesses at one address lock it for a while, answered as INVALID_EMAIL_CODE too
   """
   verifyCustomerEmail(input: VerifyCustomerEmailInput!): Customer!
 }
@@ -2151,7 +2153,7 @@ type Query {
   """Get booking by reference code"""
   publicBookingByReference(
     """
-    Required with an older, shorter reference code (BK-<year>-<6 hex characters>): the e-mail the booking was made with
+    The e-mail the booking was made with. Older reference codes need it, so ask for it together with the code
     """
     customerEmail: String
     referenceCode: String!
@@ -2396,7 +2398,7 @@ type SalePriceType {
 }
 
 """
-Secure tier: the sign-in link was good, now the second factor. Send challengeToken with a code to completeCustomerSecondFactor within 5 minutes; 5 wrong codes end it
+Secure tier: the sign-in link was good, now the second factor. Send challengeToken with a code to completeCustomerSecondFactor within 5 minutes; a few wrong codes end it
 """
 type SecondFactorChallenge {
   """Single use; keep it server-side"""
