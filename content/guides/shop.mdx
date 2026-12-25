@@ -280,7 +280,7 @@ to show it computes it from `deliveredAt` (or `createdAt` when the order has no 
 |---|---|
 | `publicShop`, `publicShopOrder` | The general query limit: 200 per minute, counted per API token on a developer project whose site we do not host, per IP otherwise |
 | `publicProducts` (the product fields above) | 30 per minute per IP |
-| `createShopOrder` | 20 per minute per IP, **and** 20 per minute for the whole project |
+| `createShopOrder` | 20 per minute per IP and 8 per [forwarded visitor](/errors#forwarding-the-visitors-ip), **and** 20 per minute for the whole project |
 | `requestShopOrderWithdrawal` | 5 per minute per IP, **and** 20 per minute for the whole project |
 
 The per-project limit on `createShopOrder` and `requestShopOrderWithdrawal` applies to your server too, so a

@@ -11,6 +11,10 @@ production; see the [stability policy](/schema#stability-policy).
 
 - **New: `MainMailDtoTemplate` values** `account_security` and `site_order`, internal e-mails about a change to how a
   cms-craft account signs in and about a website ordered from cms-craft. Nothing to change in your site.
+- **New: `SERVICE_UNAVAILABLE`, HTTP 503.** During a temporary outage on our side, operations with a tight rate limit
+  are refused with it and `Retry-After`, while ordinary reads keep working ([Errors](/errors#error-reference)).
+- **New: limits on `publicShopOrder` and `publicProductsBySlugs`** when your server forwards the visitor's IP
+  ([Rate limits](/errors#rate-limits)).
 
 ## 2026-12-22
 
@@ -21,7 +25,7 @@ production; see the [stability policy](/schema#stability-policy).
   together with `contents`.
 - **What to use instead:** [Site content](/guides/site-content). It reads the pages and collections your site declares,
   not the legacy contents, so move the content there first. Your project needs a site declaration for that: sites built
-  from the shelter, services and content-maker templates have one, otherwise ask us.
+  from the shelter, shop, services, fitness and content-maker templates have one, otherwise ask us.
 
   | Legacy read | Use |
   |---|---|
@@ -39,8 +43,12 @@ production; see the [stability policy](/schema#stability-policy).
 - **New: `MainMailDtoTemplate` values** `reservation_confirmation`, `reservation_reminder`, `reservation_cancelled`,
   `reservation_staff`, `trial_site`, `trial_days_left` and `site_kept`, internal e-mails of the reservations module and
   about trial websites. Keep sending `contact` in `sendContactRequest` ([Contact form](/guides/mutations#contact-form)).
-- **Changed: `sendContactRequest` on a trial project.** It mails nothing and keeps 20 requests at most; later ones are
-  dropped and still answer `true` ([Contact form](/guides/mutations#contact-form)).
+- **Changed: forms on a trial project.** Each keeps at most 20 entries until the project has a paid plan, and a trial
+  project mails nothing ([Trial projects](/guides/mutations#trial-projects)).
+- **Changed: limits on form mutations and orders.** `createPublicBooking` now allows 5 per minute per IP (was 20), 20
+  per day per forwarded visitor and 300 per day for the whole project, and counts a forwarded visitor.
+  `sendContactRequest` allows 20 per day per forwarded visitor, and `createShopOrder` 8 per minute per forwarded visitor
+  ([Rate limits](/errors#rate-limits)).
 
 ## 2026-12-21
 

@@ -5,8 +5,8 @@ title: Form mutations
 # Form mutations
 
 The public API accepts a handful of mutations: the forms a public site needs. They are sent with `POST` (a mutation
-over `GET` is refused with HTTP 405). Most of them need the `project-auth` header, like every other request. Two do
-not: `unsubscribeNewsletter` and `cancelRegistration` take a token from an e-mail link, which identifies the project.
+over `GET` is refused with HTTP 405). Most of them need the `project-auth` header. Of the mutations in this guide, two
+do not: `unsubscribeNewsletter` and `cancelRegistration` take a token from an e-mail link, which identifies the project.
 
 Call them **from your server**: post the visitor's form to your own route handler or server action, validate it there,
 then call the mutation. This keeps your token private ([why](/auth#call-the-api-from-your-server)).
@@ -19,15 +19,21 @@ registration, adoption request) also have a limit for the whole site: 30 per min
 
 | Mutation | Needs module | Needs `project-auth` | Rate limit per IP |
 |---|---|---|---|
-| `sendContactRequest` | (none) | yes | 5/min |
+| `sendContactRequest` | (none) | yes | 5/min, 20/day per forwarded visitor |
 | `subscribeNewsletter` | Newsletter | yes | 5/min, 20/day per forwarded visitor |
 | `unsubscribeNewsletter` | (none) | no | 5/min |
 | `createShopOrder` | E-shop (beta) | yes | 20/min |
 | `requestShopOrderWithdrawal` | (none) | yes | 5/min |
-| `createPublicBooking` | Bookings | yes | 20/min |
+| `createPublicBooking` | Bookings | yes | 5/min, 20/day per forwarded visitor |
 | `submitRegistration` | Scheduling | yes | 5/min, 20/day per forwarded visitor |
 | `cancelRegistration` | (none) | no | 5/min |
 | `submitAdoptionRequest` | Pets | yes | 5/min, 20/day per forwarded visitor |
+
+## Trial projects
+
+Until it has a paid plan, a trial project keeps at most 20 entries from each of `sendContactRequest`,
+`subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` and `createPublicBooking`. Later ones are dropped,
+and the call still answers as a success.
 
 ## Contact form
 
@@ -74,7 +80,7 @@ mutation Contact($mailInput: MailInputType!) {
 - The deprecated `to` field is ignored: mail goes only to the project's contact recipients. A project without any
   fails with `CONTACT_RECIPIENTS_NOT_CONFIGURED`.
 - A public demo project stores and mails nothing, and still returns `true`.
-- A trial project mails nothing and keeps 20 requests at most; later ones are dropped and still return `true`.
+- A trial project mails nothing and keeps [20 requests at most](#trial-projects).
 - Returns `true`.
 
 ## Newsletter
