@@ -1100,6 +1100,10 @@ type Mutation {
 
   """Sign out one of your own devices"""
   revokeSession(id: Int!): Boolean!
+
+  """
+  Sends a visitor's message to the project's contact recipients. `true`: the request was taken; the mail to the site's team goes out after the answer. `false`: it was not stored, and no mail is known to have gone out, so keep the visitor's text and offer another try. The same message (same `templateData`, `subject` and `mailLanguage`, with `website` blank) sent again within 5 minutes of a stored one is answered `true` and neither stored nor mailed again. Error code `CONTACT_RECIPIENTS_NOT_CONFIGURED`: the project has no enabled recipient.
+  """
   sendContactRequest(mailInput: MailInputType!): Boolean!
 
   """
