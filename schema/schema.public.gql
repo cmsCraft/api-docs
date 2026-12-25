@@ -405,6 +405,33 @@ input CreatePublicBookingInput {
   startDate: DateTime!
 }
 
+input CreateReservationInput {
+  email: String!
+
+  """
+  A random key per booking. Sending the same request again returns the first booking
+  """
+  idempotencyKey: String!
+
+  """The visitor's site language, e.g. cs"""
+  locale: String
+  name: String!
+  note: String
+
+  """Needed when the setup says phoneRequired"""
+  phone: String
+
+  """Left out = anyone who does the service"""
+  resourceId: Int
+  serviceId: Int!
+
+  """One of the times of publicReservationTimes"""
+  startAt: DateTime!
+
+  """A hidden field people leave empty. Filled = nothing is booked"""
+  website: String
+}
+
 input CreateShopOrderInput {
   """Required for Flat"""
   address: ShopAddressInput
@@ -774,6 +801,7 @@ enum EntityType {
   PRODUCT
   PROJECT
   PROJECT_INVITATION
+  RESERVATION
   SHOP
   SITE
   SITE_SETTING
@@ -874,7 +902,7 @@ input MailInputType {
   template: MainMailDtoTemplate!
 
   """
-  Template fields. For `sendContactRequest`: `name`, `message` and one of `email` or `phone` (required; without an `email` the `phone` needs 6 to 20 digits), optional `subject`, `details` (flat string map: at most 20 keys, key ≤ 40 chars, value ≤ 500), `source` (page path or form kind, e.g. `quote`) and `locale` (any project language, e.g. `uk`; defaults to `mailLanguage`), and `website` (the honeypot: a field real visitors never see; send what a visitor typed in it, normally empty. Any text in it stores the request as spam, mails nothing and still answers `true`). The request is stored for the project (kept 365 days) before it is mailed; a public demo project stores and mails nothing. Unknown keys are dropped; detail keys are kept as sent (not trimmed).
+  Template fields. For `sendContactRequest`: `name`, `message` and one of `email` or `phone` (required; without an `email` the `phone` needs 6 to 20 digits), optional `subject`, `details` (flat string map: at most 20 keys, key ≤ 40 chars, value ≤ 500), `source` (page path or form kind, e.g. `quote`) and `locale` (any project language, e.g. `uk`; defaults to `mailLanguage`), and `website` (the honeypot: a field real visitors never see; send what a visitor typed in it, normally empty. Any text in it stores the request as spam, mails nothing and still answers `true`). The request is stored for the project (kept 365 days) before it is mailed; a public demo project stores and mails nothing, and a trial project mails nothing and keeps 20 requests at most (more still answer `true`). Unknown keys are dropped; detail keys are kept as sent (not trimmed).
   """
   templateData: JSON!
 
@@ -892,6 +920,7 @@ enum MainMailDtoMailLanguage {
 }
 
 enum MainMailDtoTemplate {
+  account_security
   billing_module_expiring
   billing_subscription_cancelled
   contact
@@ -924,6 +953,10 @@ enum MainMailDtoTemplate {
   password_reset
   project_invitation
   request_decision
+  reservation_cancelled
+  reservation_confirmation
+  reservation_reminder
+  reservation_staff
   schedule_registration
   schedule_registration_reminder
   schedule_registration_staff
@@ -966,10 +999,14 @@ enum MainMailDtoTemplate {
   shop_ready_for_pickup
   shop_withdrawal_received
   shop_withdrawal_request
+  site_kept
   site_live
+  site_order
   support_ticket_requester
   support_ticket_staff
   test_copy
+  trial_days_left
+  trial_site
   welcome
 }
 
@@ -987,6 +1024,7 @@ enum ModuleType {
   ORDERS
   PETS
   PRODUCTS
+  RESERVATIONS
   SCHEDULING
 }
 
@@ -996,6 +1034,7 @@ type Mutation {
   """
   addCustomerEmail(input: AddCustomerEmailInput!): Boolean!
   cancelRegistration(token: String!): Boolean!
+  cancelReservationByToken(token: String!): Boolean!
 
   """
   Finish linking: trade the callback's ?discord_code (60 s, single use) plus your verifier for the link, for the signed-in Customer who started it. INVALID_LINK_CODE (expired, used, another Customer, wrong verifier), DISCORD_ALREADY_LINKED (another Customer of this site has that Discord account), ACCOUNT_DISABLED
@@ -1009,6 +1048,7 @@ type Mutation {
 
   """Create a guest booking"""
   createPublicBooking(input: CreatePublicBookingInput!): PublicBookingResult!
+  createReservation(input: CreateReservationInput!): ReservationReceipt!
 
   """Place a shop order; returns the order link token once"""
   createShopOrder(input: CreateShopOrderInput!): CreateShopOrderResult!
@@ -1535,7 +1575,7 @@ type ProjectTranslations {
 type ProjectType {
   availableCurrencies: [CurrencyType!]
   availableLanguages: [LanguageType!]
-  contents: [Content!] @deprecated(reason: "Always empty; removed in CMS-626 stage 2")
+  contents: [Content!] @deprecated(reason: "Always empty; read a collection with publicSiteContent. Removed no earlier than 2027-03-31.")
   createdAt: DateTime!
   deletedAt: DateTime
   domainUrls: [ProjectDomainsType!]
@@ -1879,6 +1919,68 @@ type PublicProjectDto {
   translations: [ProjectTranslations!]!
 }
 
+type PublicReservationPhoto {
+  height: Int
+  url: String!
+  width: Int
+}
+
+type PublicReservationResource {
+  bio: String
+  id: Int!
+  name: String!
+  photo: PublicReservationPhoto
+  role: String
+  services: [PublicResourceService!]!
+}
+
+type PublicReservationService {
+  """False when prices or lengths differ: the visitor must choose a person"""
+  anyoneAllowed: Boolean!
+  description: String
+
+  """The shortest, when people differ"""
+  durationMinutes: Int!
+  id: Int!
+  name: String!
+
+  """
+  True when people have different prices: show "from"
+  """
+  priceFrom: Boolean!
+
+  """Minor units; the lowest, when people differ. Null = on request"""
+  priceMinor: Int
+}
+
+type PublicReservationSetup {
+  """
+  Hours before the start until which a guest can cancel. 0 = until the start
+  """
+  cancelCutoffHours: Int!
+  contactPhone: String
+  currency: String!
+  maxAdvanceDays: Int!
+  minNoticeMinutes: Int!
+
+  """False = no bookings on the site now; show the phone"""
+  online: Boolean!
+  openingHours: [ReservationWeekday!]!
+  phoneRequired: Boolean!
+  resources: [PublicReservationResource!]!
+  services: [PublicReservationService!]!
+
+  """Days of the next 60 that differ from openingHours"""
+  specialDays: [ReservationSpecialDay!]!
+  timezone: String!
+}
+
+type PublicResourceService {
+  durationMinutes: Int!
+  priceMinor: Int
+  serviceId: Int!
+}
+
 type PublicSchedule {
   activities: [PublicScheduleActivity!]!
   id: Int!
@@ -1980,9 +2082,9 @@ type Query {
 
   """Download my data: everything held about the signed-in Customer (JSON)"""
   exportMe: JSON!
-  getPublicContentById(contentId: Int!): Content!
-  getPublicContentBySeoUrl(seoUrl: String!): Content!
-  getPublicContentsByTags(getContentByTagsInput: GetContentByTagsInput!, pageOptionsDto: PageOptionsInput!): ContentsPage!
+  getPublicContentById(contentId: Int!): Content! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionItem (one item by slug) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
+  getPublicContentBySeoUrl(seoUrl: String!): Content! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionItem (one item by slug) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
+  getPublicContentsByTags(getContentByTagsInput: GetContentByTagsInput!, pageOptionsDto: PageOptionsInput!): ContentsPage! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionPage (a newest-first collection, paged, filtered by category or author) or publicSiteContent (a page or a whole collection). There is no tag or activity filter. Removed no earlier than 2027-03-31.")
 
   """Get donation configs with QR data for a project"""
   getPublicDonationInfo(amount: Float, currency: String, locale: String, message: String): [DonationInfo!]!
@@ -2043,7 +2145,7 @@ type Query {
 
   """Get post (blog) categories"""
   postCategories: [Category!]!
-  projectContents(pageOptionInput: PageOptionsInput!): ContentsPage!
+  projectContents(pageOptionInput: PageOptionsInput!): ContentsPage! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionPage (a newest-first collection, paged) or publicSiteContent (a page or a whole collection). Removed no earlier than 2027-03-31.")
   projectSeoVerification: [ProjectSeoVerificationType!]!
 
   """Get booking by reference code"""
@@ -2105,6 +2207,15 @@ type Query {
   """Check if current project has a specific module (public)"""
   publicProjectHasModule(moduleType: ModuleType!): Boolean!
   publicProjectInfo: PublicProjectDto!
+
+  """The booking behind a link; null when it is unknown, cancelled or over"""
+  publicReservationByToken(token: String!): ReservationByToken
+  publicReservationSetup(locale: String): PublicReservationSetup!
+
+  """
+  Free times of 1 to 31 days, from and to as YYYY-MM-DD. Without resourceId: of anyone
+  """
+  publicReservationTimes(from: String!, resourceId: Int, serviceId: Int!, to: String!): [ReservationDay!]!
 
   """The shop's public settings: what checkout is rendered from"""
   publicShop: PublicShop!
@@ -2214,6 +2325,62 @@ input RequestCustomerLoginInput {
   The site's verify page; must be on one of the project's domains. The link adds ?token=
   """
   verifyUrl: String!
+}
+
+type ReservationByToken {
+  canCancel: Boolean!
+  cancelUntil: DateTime!
+  contactPhone: String
+  endAt: DateTime!
+  resourceName: String!
+  serviceName: String
+  startAt: DateTime!
+  timezone: String!
+}
+
+type ReservationDay {
+  """YYYY-MM-DD, the opening day: 00:30 of a Friday night is under Friday"""
+  date: String!
+  times: [DateTime!]!
+}
+
+type ReservationReceipt {
+  cancelUntil: DateTime!
+  currency: String!
+
+  """True on a demo site: nothing was booked"""
+  demo: Boolean!
+  endAt: DateTime!
+  priceMinor: Int
+  resourceName: String!
+  serviceName: String!
+  startAt: DateTime!
+}
+
+type ReservationSpecialDay {
+  """YYYY-MM-DD"""
+  date: String!
+
+  """Empty = closed"""
+  ranges: [ReservationTimeRange!]!
+}
+
+type ReservationTimeRange {
+  """
+  HH:mm. At or before startTime = on the next day; 00:00-00:00 is 24 hours
+  """
+  endTime: String!
+
+  """HH:mm in the time zone of the setup"""
+  startTime: String!
+}
+
+type ReservationWeekday {
+  """Empty = closed"""
+  ranges: [ReservationTimeRange!]!
+
+  """1 = Monday .. 7 = Sunday"""
+  weekday: Int!
 }
 
 type SalePriceType {
@@ -2384,9 +2551,11 @@ type SitemapData {
   categories: [SitemapEntry!]!
 
   """Content/article pages"""
-  contents: [SitemapEntry!]!
+  contents: [SitemapEntry!]! @deprecated(reason: "Reads the old Contents. Move the content to site content and use publicSiteCollectionSlugs (every slug of a collection); old content entries in pages are removed with this field. Removed no earlier than 2027-03-31.")
 
-  """Static pages (from categories/products with isPage=true)"""
+  """
+  Static pages: categories and products with isPage=true, and old Contents with isPage=true (removed with contents)
+  """
   pages: [SitemapEntry!]!
 
   """Product pages"""

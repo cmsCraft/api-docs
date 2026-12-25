@@ -14,9 +14,9 @@ HTTP status.
   malformed variables): HTTP **400**, and the body has no `data` key.
 - **The request ran but a field failed** (missing token, module off, invalid form input…): HTTP **200**, `data` is
   `null` (or partial), and the error carries the `path` of the field that failed.
-- **Two exceptions:** a [rate limit](#rate-limits) answers HTTP **429**, and a refusal no retry fixes (a suspended
-  project, a development token used for a mutation or from a browser) answers HTTP **403**. The body has the same shape
-  as above.
+- **Three exceptions:** a [rate limit](#rate-limits) answers HTTP **429**, a refusal no retry fixes (a suspended
+  project, a development token used for a mutation or from a browser) answers HTTP **403**, and a temporary outage on
+  our side answers HTTP **503** (`SERVICE_UNAVAILABLE`). The body has the same shape as above.
 
 ## Error reference
 
@@ -29,8 +29,10 @@ HTTP status.
 | `NOT_FOUND` | 200 | The record you asked for does not exist or is not published. |
 | `CONFLICT` | 200 | The request clashes with existing data, for example an address that is already subscribed. |
 | `CONTACT_RECIPIENTS_NOT_CONFIGURED` | 200 | `sendContactRequest` on a project with no contact recipients set up. |
+| `BOOKING_CURRENCY_NOT_PRICED` | 200 | `createPublicBooking` in a currency the product has no rental price in, while it has one in another currency. A product with no rental price at all can still be booked (price on request). |
 | `INTERNAL_SERVER_ERROR` | 200 | An unexpected error on our side. The message is `Internal server error`. |
 | `TOO_MANY_REQUESTS` | 429 | You hit a [rate limit](#rate-limits). Wait for the seconds in `Retry-After`. |
+| `SERVICE_UNAVAILABLE` | 503 | A temporary problem on our side: operations with a tight [rate limit](#rate-limits), such as the forms, are refused, while ordinary reads keep working. Wait for the seconds in `Retry-After` and send it again. |
 | `PROJECT_SUSPENDED` | 403 | The token is valid, but the project is suspended. Retrying does not help: contact support@cms-craft.com. |
 | `DAILY_LIMIT` | 429 | Reserved for a future hard daily limit. **Never returned today**: see [Usage](#usage). |
 | `DEV_TOKEN_READ_ONLY` | 403 | A [development token](/auth#development-tokens) sent a mutation. Development tokens are read-only: use the live token. |
@@ -122,7 +124,7 @@ Module not enabled:
 }
 ```
 
-Not found (for example the legacy `getPublicContentBySeoUrl` with an unknown URL). The
+Not found (for example the deprecated `getPublicContentBySeoUrl` with an unknown URL). The
 [site content](/guides/site-content) queries never answer `NOT_FOUND`: they answer `null` for an item, scope or locale
 that does not exist.
 
@@ -166,24 +168,26 @@ The numbers below are the current defaults:
 |---|---|
 | Most queries | 200 (per API token or per IP, see below) |
 | `publicProducts`, `publicCategories`, `publicCategoryTree`, `getPublicPets`, `sitemapData`, `publicConnectionItems`, `publicConnectionSchedule` | 30 per IP |
-| `createPublicBooking` | 20 per IP |
-| `createShopOrder` | 20 per IP, and 20 for the whole project (per API token) |
+| `createPublicBooking` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip); 20 per minute and 300 per day for the whole project (per API token) |
+| `createShopOrder` | 20 per IP, 8 per [forwarded visitor](#forwarding-the-visitors-ip), and 20 for the whole project (per API token) |
+| `publicShopOrder`, `publicProductsBySlugs` | As most queries; with a [forwarded visitor](#forwarding-the-visitors-ip) also 120 per visitor and 600 for the whole project (each operation on its own) |
 | `requestShopOrderWithdrawal` | 5 per IP, and 20 for the whole project (per API token) |
 | `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip) (each mutation on its own). All three together: 30 per minute and 500 per day for the whole project (per API token) |
-| `sendContactRequest` | 5 per IP (per [forwarded visitor](#forwarding-the-visitors-ip)), and 20 per minute and 300 per day for the whole project (per API token) |
+| `sendContactRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip); 20 per minute and 300 per day for the whole project (per API token) |
 | `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
-| `publicBookingByReference` | 5 per IP, and 60 per API token |
+| `publicBookingByReference` | 5 per IP, and 60 for the whole project (all its tokens together) |
 
 The 200-per-minute limit is counted per API token when the project is a developer project and cms-craft does not
 host its site (the usual case if you build your own frontend). Otherwise it is counted per client IP address. The
 other limits are always counted per IP, or per visitor when your server
 [forwards the visitor's IP](#forwarding-the-visitors-ip).
 
-The project-wide limits (per API token) on sign-ups, contact requests, orders and withdrawals hold however many IPs the calls come
+The project-wide limits (per API token) on sign-ups, contact requests, bookings, orders and withdrawals hold however many IPs the calls come
 from: they cap what one site can send in total.
 
-A [development token](/auth#development-tokens) always has its own 200-per-minute bucket, on any project: local
-work never uses up the live site's limit, and one developer's runaway loop does not block the others.
+A [development token](/auth#development-tokens) of a developer project always has its own 200-per-minute bucket: local
+work never uses up the live site's limit, and one developer's runaway loop does not block the others. On any other
+project its requests are counted per IP address.
 
 When you go over, the response has HTTP **429**, a `Retry-After` header with the number of seconds to wait, and this
 error:
@@ -218,8 +222,8 @@ What this means in practice:
 
 Your server can tell the API which visitor a form submission is for: send the visitor's IP address in the
 `x-cz-client-ip` header, with the **live token** in `project-auth`. The per-IP limits above are then counted per
-visitor, so one visitor's burst no longer blocks the others, and the 20-per-day limit on the three sign-ups applies to
-each visitor. The project-wide limits still apply.
+visitor, so one visitor's burst no longer blocks the others, and the 20-per-day limits (sign-ups, contact requests,
+bookings) apply to each visitor. The project-wide limits still apply.
 
 ```http
 POST /graphql/public
@@ -228,7 +232,8 @@ x-cz-client-ip: 203.0.113.7
 ```
 
 - It works on `sendContactRequest`, `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest`,
-  `createShopOrder`, `requestShopOrderWithdrawal` and the client zone. Every other operation ignores the header.
+  `createPublicBooking`, `createShopOrder`, `requestShopOrderWithdrawal`, `publicShopOrder`, `publicProductsBySlugs`
+  and the client zone. Other operations in these guides ignore the header.
 - Send exactly one IP address, the one your server saw the visitor's request come from. The header is ignored with a
   [development token](/auth#development-tokens) or with anything but one address.
 - Never pass on a value the browser sent: set it on your server.
