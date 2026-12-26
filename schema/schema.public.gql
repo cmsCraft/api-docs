@@ -1712,7 +1712,15 @@ type PublicConnection {
   displayName: String
   externalId: String!
   isLive: Boolean!
+
+  """
+  Game or category of the stream that is live now; null when not live or when none is set
+  """
+  liveGame: String
   liveSince: DateTime
+
+  """Title of the stream that is live now; null when not live"""
+  liveTitle: String
   platform: Platform!
   stats: PublicConnectionStats
   url: String
