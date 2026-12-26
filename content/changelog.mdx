@@ -7,6 +7,20 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-25
+
+- **Changed: `sendContactRequest` answers once the request is stored**, without waiting for the e-mail to your team.
+  `false` means it was not stored and no e-mail is known to have gone out: keep the visitor's text and offer another
+  try. The same message sent again within 5 minutes of a stored one is answered `true` and is neither stored nor mailed
+  twice ([Contact form](/guides/mutations#contact-form)).
+- **Changed: `submitAdoptionRequest` answers once the request is stored**; its two e-mails go out after the answer. An
+  error answer means the request was not stored. The result has the same fields
+  ([Adoption request](/guides/mutations#adoption-request)).
+- **New: `MainMailDtoTemplate.connection_lost`**, an internal e-mail that tells a project's team that a connected
+  outside account no longer gives us access. Nothing to change in your site.
+- **Clarified: `publicBookingByReference`.** Ask the visitor for the booking's e-mail together with the reference code:
+  older codes need it.
+
 ## 2026-12-23
 
 - **New: `MainMailDtoTemplate` values** `account_security` and `site_order`, internal e-mails about a change to how a

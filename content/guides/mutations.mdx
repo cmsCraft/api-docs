@@ -83,7 +83,19 @@ mutation Contact($mailInput: MailInputType!) {
   fails with `CONTACT_RECIPIENTS_NOT_CONFIGURED`.
 - A public demo project stores and mails nothing, and still returns `true`.
 - A trial project mails nothing and keeps only [a limited number of requests](#trial-projects).
-- Returns `true`.
+- Limits: 5 per minute per IP, 20 per day per [forwarded visitor](/errors#forwarding-the-visitors-ip), and 20 per
+  minute and 300 per day for the whole project ([Rate limits](/errors#rate-limits)).
+
+### The answer
+
+The answer does not wait for the e-mail to your team.
+
+- `true`: the request was taken. Thank the visitor; the e-mail goes out after the answer.
+- `false`: it was not stored, and no e-mail is known to have gone out. Keep the visitor's text, say that the message
+  was not sent and offer another try.
+
+The same message (same `templateData`, `subject` and `mailLanguage`) sent again within 5 minutes of a stored one is
+answered `true` and is neither stored nor mailed twice. So when your call times out, send it again unchanged.
 
 ## Newsletter
 
@@ -218,3 +230,8 @@ have becomes the project's main language, and a regional code such as `en-GB` co
 characters is accepted, so the request is not refused for an unknown language.
 
 `isPetAvailableForAdoption(petId)` tells you beforehand whether the pet can still be requested.
+
+The answer does not wait for the two e-mails (to the requester and to your team): they go out after the request is
+stored. An error answer means that this request was not stored: show it and let the visitor try again. A pet takes one
+open request at a time, so sending again after an answer that got lost fails with `CONFLICT`,
+`This pet already has an active adoption request. Please try again later.`
