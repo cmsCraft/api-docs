@@ -7,6 +7,16 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-27
+
+- **Live: the changes announced on [2026-12-26](#2026-12-26).** `publicReservationByToken` and
+  `cancelReservationByToken` need `project-auth`, and `cancelRegistration` checks it when you send it. All three take the
+  visitor's IP in `x-cz-client-ip`.
+- **New: limits on these three operations.** 300 per minute for the whole project, each operation on its own (200 on a
+  developer project whose site we do not host), and 10 per minute per forwarded visitor on `publicReservationByToken`.
+  The two cancellations keep their 5 per minute per IP, now counted per visitor when you forward one
+  ([Rate limits](/errors#rate-limits)).
+
 ## 2026-12-26
 
 The announced changes go live with a release in the next days. You can prepare your site now: these calls already work
