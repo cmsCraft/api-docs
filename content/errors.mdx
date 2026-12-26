@@ -174,7 +174,9 @@ The numbers below are the current defaults:
 | `requestShopOrderWithdrawal` | 5 per IP, and 20 for the whole project (per API token) |
 | `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip) (each mutation on its own). All three together: 30 per minute and 500 per day for the whole project (per API token) |
 | `sendContactRequest` | 5 per IP, and 20 per day per [forwarded visitor](#forwarding-the-visitors-ip); 20 per minute and 300 per day for the whole project (per API token) |
-| `unsubscribeNewsletter`, `cancelRegistration`, `publicOrderByNumber` | 5 per IP |
+| `unsubscribeNewsletter`, `publicOrderByNumber` | 5 per IP |
+| `cancelRegistration`, `cancelReservationByToken` | 5 per IP, and 300 for the whole project (per API token; 200 on a developer project whose site we do not host), each operation on its own. `cancelRegistration` without `project-auth`: 5 per IP only |
+| `publicReservationByToken` | As most queries, and 300 for the whole project (per API token; 200 on a developer project whose site we do not host); with a [forwarded visitor](#forwarding-the-visitors-ip) also 10 per visitor |
 | `publicBookingByReference` | 5 per IP, and 60 for the whole project (all its tokens together) |
 
 The 200-per-minute limit is counted per API token when the project is a developer project and cms-craft does not
@@ -182,7 +184,7 @@ host its site (the usual case if you build your own frontend). Otherwise it is c
 other limits are always counted per IP, or per visitor when your server
 [forwards the visitor's IP](#forwarding-the-visitors-ip).
 
-The project-wide limits (per API token) on sign-ups, contact requests, bookings, orders and withdrawals hold however many IPs the calls come
+The project-wide limits (per API token) on sign-ups, contact requests, bookings, cancellations, orders and withdrawals hold however many IPs the calls come
 from: they cap what one site can send in total.
 
 A [development token](/auth#development-tokens) of a developer project always has its own 200-per-minute bucket: local
@@ -232,9 +234,9 @@ x-cz-client-ip: 203.0.113.7
 ```
 
 - It works on `sendContactRequest`, `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest`,
-  `createPublicBooking`, `createShopOrder`, `requestShopOrderWithdrawal`, `publicShopOrder`, `publicProductsBySlugs`
-  and the client zone. Other operations in these guides ignore the header.
-- After the release announced in the [changelog](/changelog#2026-12-26), it also works on `cancelRegistration`.
+  `cancelRegistration`, `createPublicBooking`, `publicReservationByToken`, `cancelReservationByToken`,
+  `createShopOrder`, `requestShopOrderWithdrawal`, `publicShopOrder`, `publicProductsBySlugs` and the client zone. Other
+  operations in these guides ignore the header.
 - Send exactly one IP address, the one your server saw the visitor's request come from. The header is ignored with a
   [development token](/auth#development-tokens) or with anything but one address.
 - Never pass on a value the browser sent: set it on your server.

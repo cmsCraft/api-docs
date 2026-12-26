@@ -9,17 +9,20 @@ production; see the [stability policy](/schema#stability-policy).
 
 ## 2026-12-26
 
-The announced changes go live with a release in the next days. You can prepare your site now: these calls already work
-with the header today.
+These changes were announced here earlier the same day and are live now.
 
-- **Announced: `publicReservationByToken` and `cancelReservationByToken` will need `project-auth`**, like the other
+- **Changed: `publicReservationByToken` and `cancelReservationByToken` need `project-auth`**, like the other
   reservation operations. Send the live token of the project the booking belongs to with both calls. Without the header
-  they will answer `UNAUTHENTICATED`. Sites built from our templates already send it. Both will also take the visitor's
-  IP in `x-cz-client-ip`.
-- **Announced: `cancelRegistration` will check `project-auth` when you send it.** The header stays optional. If you send
-  it, use the live token of the project the sign-up belongs to: a wrong or empty token will answer `UNAUTHENTICATED` and
-  a development token `DEV_TOKEN_READ_ONLY`. With the live token the call will also take the visitor's IP in
-  `x-cz-client-ip` ([Event registration](/guides/mutations#event-registration)).
+  they answer `UNAUTHENTICATED`. Sites built from our templates already send it. Both also take the visitor's IP in
+  `x-cz-client-ip`.
+- **Changed: `cancelRegistration` checks `project-auth` when you send it.** The header stays optional. If you send it,
+  use the live token of the project the sign-up belongs to: a wrong or empty token answers `UNAUTHENTICATED` and a
+  development token `DEV_TOKEN_READ_ONLY`. With the live token the call also takes the visitor's IP in `x-cz-client-ip`
+  ([Event registration](/guides/mutations#event-registration)).
+- **New: limits on these three operations.** 300 per minute for the whole project, each operation on its own (200 on a
+  developer project whose site we do not host), and 10 per minute per forwarded visitor on `publicReservationByToken`.
+  The two cancellations keep their 5 per minute per IP, now counted per visitor when you forward one
+  ([Rate limits](/errors#rate-limits)).
 - **Clarified: suspended projects.** The cancel link in an e-mail that was already sent keeps working
   ([Authentication](/auth#regenerating-the-token)).
 

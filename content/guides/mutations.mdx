@@ -204,8 +204,9 @@ mutation CancelRegistration($token: String!) {
 The answer is `true` when the sign-up was cancelled and `false` when there was nothing to cancel, for example because
 the link was already used.
 
-You may leave out `project-auth` here. If you send it, use the **live token** of the project the sign-up belongs to; it
-will be checked after the release announced in the [changelog](/changelog#2026-12-26).
+You may leave out `project-auth` here. If you send it, use the **live token** of the project the sign-up belongs to: any
+other value is refused. A wrong, revoked or empty token answers `UNAUTHENTICATED`, a development token
+`DEV_TOKEN_READ_ONLY`.
 
 ## Adoption request
 
