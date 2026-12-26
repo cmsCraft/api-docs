@@ -234,6 +234,7 @@ x-cz-client-ip: 203.0.113.7
 - It works on `sendContactRequest`, `subscribeNewsletter`, `submitRegistration`, `submitAdoptionRequest`,
   `createPublicBooking`, `createShopOrder`, `requestShopOrderWithdrawal`, `publicShopOrder`, `publicProductsBySlugs`
   and the client zone. Other operations in these guides ignore the header.
+- After the release announced in the [changelog](/changelog#2026-12-26), it also works on `cancelRegistration`.
 - Send exactly one IP address, the one your server saw the visitor's request come from. The header is ignored with a
   [development token](/auth#development-tokens) or with anything but one address.
 - Never pass on a value the browser sent: set it on your server.
@@ -244,7 +245,7 @@ x-cz-client-ip: 203.0.113.7
 Every operation that carries a valid token is counted for your project, once per request: a query with five root
 fields or aliases counts once, while the per-minute rate limits count each root field. Counting is separate from the per-minute [rate limits](#rate-limits) above. Each
 request counts when it is answered, including one that comes back with an error such as `NOT_FOUND`; a request
-for a suspended project, or with a missing or wrong token, is not counted.
+refused because the project is suspended, or because the token is missing or wrong, is not counted.
 
 | Project | Counted and limited |
 |---|---|

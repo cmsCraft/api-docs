@@ -28,7 +28,7 @@ The limits below are the current defaults ([Rate limits](/errors#rate-limits)).
 | `requestShopOrderWithdrawal` | (none) | yes | 5/min |
 | `createPublicBooking` | Bookings | yes | 5/min, 20/day per forwarded visitor |
 | `submitRegistration` | Scheduling | yes | 5/min, 20/day per forwarded visitor |
-| `cancelRegistration` | (none) | no | 5/min |
+| `cancelRegistration` | (none) | optional | 5/min |
 | `submitAdoptionRequest` | Pets | yes | 5/min, 20/day per forwarded visitor |
 
 ## Trial projects
@@ -200,6 +200,12 @@ mutation CancelRegistration($token: String!) {
   cancelRegistration(token: $token)
 }
 ```
+
+The answer is `true` when the sign-up was cancelled and `false` when there was nothing to cancel, for example because
+the link was already used.
+
+You may leave out `project-auth` here. If you send it, use the **live token** of the project the sign-up belongs to; it
+will be checked after the release announced in the [changelog](/changelog#2026-12-26).
 
 ## Adoption request
 
