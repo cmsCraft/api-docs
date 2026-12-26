@@ -74,8 +74,9 @@ regenerating (and redeploy those apps if they read the variable at build time).
 
 Regenerate the token if it leaked. Regenerating it does not change the [revalidation secret](/guides/revalidation).
 
-A suspended project (Stage: Suspended) answers every request that carries its valid token with HTTP 403 and
-`PROJECT_SUSPENDED`. Contact support@cms-craft.com to restore it.
+A suspended project (Stage: Suspended) answers requests that carry its valid token with HTTP 403 and
+`PROJECT_SUSPENDED`. Links to cancel a sign-up or to unsubscribe from a newsletter keep working when the e-mail was
+already sent (`cancelRegistration`, `unsubscribeNewsletter`). Contact support@cms-craft.com to restore the project.
 
 ## Development tokens
 
