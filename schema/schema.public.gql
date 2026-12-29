@@ -173,7 +173,16 @@ type Category {
   """Materialized path of slugs, e.g. katalog/bagry"""
   path: String!
   position: Float
-  products: [ProductType!]
+  products(
+    """1 to 200, which is also the default."""
+    limit: Int
+    offset: Int
+  ): [ProductType!]
+
+  """
+  How many products the category shows in all. Only in publicCategory, null elsewhere.
+  """
+  productsCount: Int
   project: ProjectType!
   seoImage: File
   seoUrl: String
@@ -1824,6 +1833,8 @@ input PublicPetFilterInput {
   goodWithCats: Boolean
   goodWithDogs: Boolean
   goodWithKids: Boolean
+
+  """1 to 1000, 20 when not given."""
   limit: Int
 
   """
@@ -2113,12 +2124,20 @@ type Query {
 
   """Get donation configs with QR data for a project"""
   getPublicDonationInfo(amount: Float, currency: String, locale: String, message: String): [DonationInfo!]!
-  getPublicFeaturedPets(limit: Int): [Pet!]!
+  getPublicFeaturedPets(
+    """1 to 200."""
+    limit: Int
+  ): [Pet!]!
   getPublicNewsletters: [NewsletterType!]!
   getPublicPetById(petId: Int!): Pet!
   getPublicPetBySlug(slug: String!): Pet!
   getPublicPets(filterInput: PublicPetFilterInput): [Pet!]!
-  getPublicPetsByCategory(categoryId: Int!, limit: Int): [Pet!]!
+  getPublicPetsByCategory(
+    categoryId: Int!
+
+    """1 to 200."""
+    limit: Int
+  ): [Pet!]!
 
   """Get active modules for current project (public)"""
   getPublicProjectModules: [ProjectModuleType!]!
