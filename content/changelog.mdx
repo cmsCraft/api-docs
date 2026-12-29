@@ -7,6 +7,23 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-29
+
+- **New: `limit` and `offset` on a category's `products`, and `productsCount`.** `publicCategory` answers at most 200
+  products at a time, by `id`; before, it answered all of them. If a category of yours can hold more than 200, compare
+  with `productsCount` and read on with `offset`
+  ([Products and categories](/guides/querying-content#products-and-categories)).
+- **New: maximums for the pet lists.** `limit` goes from 1 to 1000 in `getPublicPets` and from 1 to 200 in
+  `getPublicFeaturedPets` and `getPublicPetsByCategory`. A value outside fails with `BAD_REQUEST`; the defaults stay the
+  same ([Pagination](/guides/pagination)).
+- **Changed: a list costs 20 points of the query limit.** The limit stays 1000 points, so about 45 lists fit in one
+  query. Over that, the answer is `QUERY_TOO_COMPLEX`: ask in two queries ([Query limits](/errors#query-limits)).
+- **Changed: when a category's `products` and `children` are `null`.** `products` when the project's products module is
+  off or expired, and both on a category you reach through a product, a post, a pet or a `parent`. `publicCategory`
+  gives both.
+- **Fixed: nested relations** such as a product's prices or a post's files answer wherever you select them. Some
+  combinations failed with `INTERNAL_SERVER_ERROR` before.
+
 ## 2026-12-26
 
 These changes were announced here earlier the same day and are live now.

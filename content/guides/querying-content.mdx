@@ -135,6 +135,12 @@ query Catalog {
 One product by slug: `publicProduct(slug: "…")`. Several at once: `publicProductsBySlugs(slugs: […])`. Filters for
 `publicProducts` are in [Filtering products](/guides/filtering).
 
+`publicCategory(slug: "…")` can give its products too: `products(limit: 50, offset: 0)` returns them by `id`, 200 at
+most and by default, and `productsCount` says how many there are. Read on with `offset` until you have them all. To
+filter or sort, use `publicProducts(where: { categoryId: … })` instead. `products` and `productsCount` are `null` when
+the project's products module is off, and on a category you reach through another object (a product, a post, a pet, a
+parent category) or in a list of categories.
+
 ## Sitemap
 
 Products, categories and their pages for your `sitemap.xml`, in one query:
@@ -160,7 +166,7 @@ Add your [site content](/guides/site-content) collections with
 
 Pet queries need the project's pets module. `getPublicPets` takes an optional `filterInput: PublicPetFilterInput`:
 filters (`species`, `size`, `gender`, `minAge`, `maxAge`, `breed`, `goodWithKids`, `goodWithCats`, `goodWithDogs`,
-`categories`, `search`), paging (`limit`, default 20, and `offset`) and the order:
+`categories`, `search`), paging (`limit`, 1 to 1000, default 20, and `offset`) and the order:
 
 | `sort` | Order |
 |---|---|

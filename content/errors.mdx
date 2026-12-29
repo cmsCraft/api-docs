@@ -272,7 +272,10 @@ panel: [Authentication](/auth#getting-the-token).
 
 - **Depth:** at most **10** levels of nesting. Deeper queries fail with `GRAPHQL_VALIDATION_FAILED`:
   `'MyQuery' exceeds maximum operation depth of 10`.
-- **Complexity:** at most **1000** points per request. Every selected field costs 1 point, and some list queries
-  (such as `publicProducts`, `publicCategories`, `sitemapData`) add a fixed 10 to 50. Over that, `QUERY_TOO_COMPLEX`:
-  `Query complexity 1200 exceeds maximum allowed complexity 1000`. Ask only for the fields you render.
+- **Complexity:** at most **1000** points per request. A field costs 1 point, and a field that returns a list of
+  objects (such as `translations`, `prices` or `productFiles`) costs 20, however long the list is. Some top-level
+  queries (such as `publicProducts`, `publicCategories`, `sitemapData`) have their own fixed cost of 10 to 50 instead. A
+  list with an alias counts again. Over that, `QUERY_TOO_COMPLEX`:
+  `Query complexity 1200 exceeds maximum allowed complexity 1000`. Ask only for the fields you render; about 45 lists
+  fit in one query.
 - **Introspection** is disabled; use the [downloadable schema](/schema).
