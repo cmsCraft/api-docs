@@ -38,5 +38,14 @@ query Products($page: Int!) {
 - `itemCount`: total number of matching items; `pageCount`: total number of pages.
 - `hasNextPage` / `hasPreviousPage`: loop until `hasNextPage` is `false`.
 
-Other lists are not paginated this way: `getPublicFeaturedPets`, `getPublicPetsByCategory` and the connection queries
-take a `limit` argument, and `getPublicPets` takes `limit` and `offset` inside its `filterInput`.
+Other lists are not paginated this way:
+
+| List | Arguments | `limit` | Without `limit` |
+|---|---|---|---|
+| `products` of a `publicCategory` | `limit`, `offset` | 1 to 200 | 200 |
+| `getPublicPets` | `limit`, `offset` inside `filterInput` | 1 to 1000 | 20 |
+| `getPublicFeaturedPets` | `limit` | 1 to 200 | 6 |
+| `getPublicPetsByCategory` | `limit` | 1 to 200 | 12 |
+
+A `limit` outside its range or a negative `offset` fails with [`BAD_REQUEST`](/errors#error-reference). The connection
+queries take a `limit` argument too.
