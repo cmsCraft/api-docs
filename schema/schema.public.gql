@@ -1732,6 +1732,11 @@ type PublicConnectionItem {
   externalRef: String!
   mediaUrl: String
   publishedAt: DateTime!
+
+  """
+  When cms-craft last read this list from the platform, the same for every entry. Do not show a kept answer longer than the platform allows, counted from here
+  """
+  readAt: DateTime!
   tags: [String!]!
   title: String!
   url: String
@@ -2032,6 +2037,11 @@ type PublicScheduleSegment {
   endAt: DateTime
   externalRef: String!
   isRecurring: Boolean!
+
+  """
+  When cms-craft last read this list from the platform, the same for every entry. Do not show a kept answer longer than the platform allows, counted from here
+  """
+  readAt: DateTime!
   startAt: DateTime!
   title: String
 }
