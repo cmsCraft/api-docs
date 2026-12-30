@@ -11,7 +11,7 @@ The API follows the GraphQL convention: errors come back in an `errors` array, e
 HTTP status.
 
 - **The request was rejected before running** (a field that does not exist, a query that is too deep or too complex,
-  malformed variables): HTTP **400**, and the body has no `data` key.
+  a variable used too often, malformed variables): HTTP **400**, and the body has no `data` key.
 - **The request ran but a field failed** (missing token, module off, invalid form input…): HTTP **200**, `data` is
   `null` (or partial), and the error carries the `path` of the field that failed.
 - **Three exceptions:** a [rate limit](#rate-limits) answers HTTP **429**, a refusal no retry fixes (a suspended
@@ -24,7 +24,7 @@ HTTP status.
 |---|---|---|
 | `UNAUTHENTICATED` | 200 | `project-auth` is missing (`no token`), or is not a valid token or matches no project (`not matched token`). |
 | `MODULE_DISABLED` | 200 | The operation belongs to a feature the project has not switched on. |
-| `BAD_REQUEST` | 200 | Input failed validation (for example a page `limit` over 200, or an invalid contact form). |
+| `BAD_REQUEST` | 200 | Input failed validation (for example a page `limit` over 200, more than 200 `slugs`, or an invalid contact form). |
 | `BAD_USER_INPUT` | 200 | A `scope`, `slug` or `fields` argument of a [site content](/guides/site-content#limits) query, or the `path` or `locale` of `publicSiteRedirect`, is too long. |
 | `NOT_FOUND` | 200 | The record you asked for does not exist or is not published. |
 | `CONFLICT` | 200 | The request clashes with existing data, for example an address that is already subscribed. |
@@ -40,6 +40,7 @@ HTTP status.
 | `GRAPHQL_VALIDATION_FAILED` | 400 | Unknown field or argument, [depth limit](#query-limits), or an introspection query. |
 | `BAD_USER_INPUT` | 400 | A variable is missing or has the wrong type. |
 | `QUERY_TOO_COMPLEX` | 400 | The query is over the [complexity limit](#query-limits). |
+| `VARIABLE_USED_TOO_OFTEN` | 400 | One variable is used more than 10 times in the operation ([Query limits](#query-limits)). |
 | `BAD_REQUEST` | 405 | A mutation sent with `GET` (mutations need `POST`). |
 
 ### Shop errors
@@ -278,4 +279,9 @@ panel: [Authentication](/auth#getting-the-token).
   list with an alias counts again. Over that, `QUERY_TOO_COMPLEX`:
   `Query complexity 1200 exceeds maximum allowed complexity 1000`. Ask only for the fields you render; about 45 lists
   fit in one query.
+- **Variables:** one variable may be used at most **10** times in an operation. A use inside a fragment counts each time
+  the fragment is spread. Over that, `VARIABLE_USED_TOO_OFTEN`:
+  `A variable may be used at most 10 times in one operation, this one uses it 11 times. Every use copies its value.`
+- **Slugs:** `publicProductsBySlugs` takes at most **200** slugs, each of at most **255** characters. Over that,
+  `BAD_REQUEST`: ask for the rest in a second request.
 - **Introspection** is disabled; use the [downloadable schema](/schema).
