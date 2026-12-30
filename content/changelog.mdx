@@ -20,6 +20,12 @@ These three limits take effect from 30 December 2026.
   `VARIABLE_USED_TOO_OFTEN`. If an operation of yours uses one more often, split it into two requests
   ([Query limits](/errors#query-limits)).
 
+- **Changed: how long a sign-in link works.** 60 minutes when the customer proved the address at least a day ago, 15
+  minutes otherwise, as before. The e-mail names the time: if your page says 15 minutes, take the number out
+  ([Sign in with an e-mail link](/guides/client-zone-sign-in#sign-in-with-an-e-mail-link)).
+- **Changed: `logoutCustomerEverywhere`** also ends the customer's unused sign-in links and sign-ins still waiting for the
+  second factor ([Tokens and sessions](/guides/client-zone-sign-in#tokens-and-sessions)).
+
 ## 2026-12-29
 
 - **New: `limit` and `offset` on a category's `products`, and `productsCount`.** `publicCategory` answers at most 200
