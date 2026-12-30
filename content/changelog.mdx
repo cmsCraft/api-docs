@@ -7,6 +7,19 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-30
+
+These three limits take effect from 30 December 2026.
+
+- **Changed: `limit` of `publicConnectionItems` and `publicConnectionStreams`** goes from 1 to 50. A value outside will
+  fail with `BAD_REQUEST`; until then it is brought into the range without an error. Send a value in the range. The
+  defaults stay the same ([Pagination](/guides/pagination)).
+- **New: maximums for `publicProductsBySlugs`.** At most 200 slugs, each of at most 255 characters. Over that, the answer
+  will be `BAD_REQUEST`: ask for more than 200 products in two requests ([Query limits](/errors#query-limits)).
+- **New: one variable may be used at most 10 times in an operation.** Over that, the answer will be HTTP 400 with
+  `VARIABLE_USED_TOO_OFTEN`. If an operation of yours uses one more often, split it into two requests
+  ([Query limits](/errors#query-limits)).
+
 ## 2026-12-29
 
 - **New: `limit` and `offset` on a category's `products`, and `productsCount`.** `publicCategory` answers at most 200

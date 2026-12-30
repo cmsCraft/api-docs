@@ -46,6 +46,7 @@ Other lists are not paginated this way:
 | `getPublicPets` | `limit`, `offset` inside `filterInput` | 1 to 1000 | 20 |
 | `getPublicFeaturedPets` | `limit` | 1 to 200 | 6 |
 | `getPublicPetsByCategory` | `limit` | 1 to 200 | 12 |
+| `publicConnectionItems` | `limit` | 1 to 50 | 12 |
+| `publicConnectionStreams` | `limit` | 1 to 50 | 10 |
 
-A `limit` outside its range or a negative `offset` fails with [`BAD_REQUEST`](/errors#error-reference). The connection
-queries take a `limit` argument too.
+A `limit` outside its range or a negative `offset` fails with [`BAD_REQUEST`](/errors#error-reference).

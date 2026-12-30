@@ -132,8 +132,8 @@ query Catalog {
 }
 ```
 
-One product by slug: `publicProduct(slug: "…")`. Several at once: `publicProductsBySlugs(slugs: […])`. Filters for
-`publicProducts` are in [Filtering products](/guides/filtering).
+One product by slug: `publicProduct(slug: "…")`. Several at once: `publicProductsBySlugs(slugs: […])`, at most
+200 slugs. Filters for `publicProducts` are in [Filtering products](/guides/filtering).
 
 `publicCategory(slug: "…")` can give its products too: `products(limit: 50, offset: 0)` returns them by `id`, 200 at
 most and by default, and `productsCount` says how many there are. Read on with `offset` until you have them all. To
