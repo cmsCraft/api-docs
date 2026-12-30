@@ -173,6 +173,10 @@ type Category {
   """Materialized path of slugs, e.g. katalog/bagry"""
   path: String!
   position: Float
+
+  """
+  Products of the category by id, at most 200 at a time: compare with productsCount and read on with offset. Only in publicCategory, null elsewhere. publicProducts(where: { categoryId }) also filters and sorts.
+  """
   products(
     """1 to 200, which is also the default."""
     limit: Int
