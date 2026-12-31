@@ -7,6 +7,13 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-31
+
+- **Changed: `SERVICE_UNAVAILABLE` when a token cannot be checked.** During a temporary outage on our side any operation,
+  also an ordinary read, can answer HTTP 503 with this code and `Retry-After`. Before, such a request failed with
+  `UNAUTHENTICATED`, as if the token were wrong. Send it again after the seconds in `Retry-After`. A missing or wrong
+  token still answers `UNAUTHENTICATED` ([Errors](/errors#error-reference)).
+
 ## 2026-12-30
 
 These three limits take effect from 30 December 2026.

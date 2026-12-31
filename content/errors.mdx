@@ -32,7 +32,7 @@ HTTP status.
 | `BOOKING_CURRENCY_NOT_PRICED` | 200 | `createPublicBooking` in a currency the product has no rental price in, while it has one in another currency. A product with no rental price at all can still be booked (price on request). |
 | `INTERNAL_SERVER_ERROR` | 200 | An unexpected error on our side. The message is `Internal server error`. |
 | `TOO_MANY_REQUESTS` | 429 | You hit a [rate limit](#rate-limits). Wait for the seconds in `Retry-After`. |
-| `SERVICE_UNAVAILABLE` | 503 | A temporary problem on our side: operations with a tight [rate limit](#rate-limits), such as the forms, are refused, while ordinary reads keep working. Wait for the seconds in `Retry-After` and send it again. |
+| `SERVICE_UNAVAILABLE` | 503 | A temporary problem on our side: the operation did not run. Either the token could not be checked, which can happen on any operation, or the operation has a tight [rate limit](#rate-limits), such as the forms. It does not mean that the token is wrong. Wait for the seconds in `Retry-After` and send the request again. |
 | `PROJECT_SUSPENDED` | 403 | The token is valid, but the project is suspended. Retrying does not help: contact support@cms-craft.com. |
 | `DAILY_LIMIT` | 429 | Reserved for a future hard daily limit. **Never returned today**: see [Usage](#usage). |
 | `DEV_TOKEN_READ_ONLY` | 403 | A [development token](/auth#development-tokens) sent a mutation. Development tokens are read-only: use the live token. |
