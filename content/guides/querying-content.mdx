@@ -199,3 +199,7 @@ One pet by slug: `getPublicPetBySlug(slug: "…")`.
 The schema also has queries for schedules (`getPublicSchedule`), donations (`getPublicDonationInfo`), newsletters
 (`getPublicNewsletters`) and connected streaming channels (`publicConnections`, `publicConnectionItems`…). Each needs
 the matching module on the project. See the [API Reference](/reference).
+
+`displayName` and `avatarUrl` of a Twitch channel in `publicConnections` are `null` when Twitch could not be read for more
+than 10 hours, because Twitch lets a site show them for at most 24 hours. `url` stays: show the link without the name and
+the picture until they are back.

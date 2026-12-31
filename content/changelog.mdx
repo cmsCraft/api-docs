@@ -7,6 +7,12 @@ title: Changelog
 Notable changes to the public API and to these docs. Breaking changes are announced here before they reach
 production; see the [stability policy](/schema#stability-policy).
 
+## 2026-12-31
+
+- **Changed: when `displayName` and `avatarUrl` of a Twitch channel are `null`.** `publicConnections` answers `null` when
+  Twitch could not be read for more than 10 hours; `url` stays. Do not keep the two values for more than 12 hours on your
+  side: Twitch allows 24 hours in all ([Other data](/guides/querying-content#other-data)).
+
 ## 2026-12-30
 
 These three limits take effect from 30 December 2026.
