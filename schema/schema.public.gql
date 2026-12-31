@@ -173,7 +173,20 @@ type Category {
   """Materialized path of slugs, e.g. katalog/bagry"""
   path: String!
   position: Float
-  products: [ProductType!]
+
+  """
+  Products of the category by id, at most 200 at a time: compare with productsCount and read on with offset. Only in publicCategory, null elsewhere. publicProducts(where: { categoryId }) also filters and sorts.
+  """
+  products(
+    """1 to 200, which is also the default."""
+    limit: Int
+    offset: Int
+  ): [ProductType!]
+
+  """
+  How many products the category shows in all. Only in publicCategory, null elsewhere.
+  """
+  productsCount: Int
   project: ProjectType!
   seoImage: File
   seoUrl: String
@@ -1712,7 +1725,15 @@ type PublicConnection {
   displayName: String
   externalId: String!
   isLive: Boolean!
+
+  """
+  Game or category of the stream that is live now; null when not live or when none is set
+  """
+  liveGame: String
   liveSince: DateTime
+
+  """Title of the stream that is live now; null when not live"""
+  liveTitle: String
   platform: Platform!
   stats: PublicConnectionStats
   url: String
@@ -1724,6 +1745,11 @@ type PublicConnectionItem {
   externalRef: String!
   mediaUrl: String
   publishedAt: DateTime!
+
+  """
+  When cms-craft last read this list from the platform, the same for every entry. Do not show a kept answer longer than the platform allows, counted from here
+  """
+  readAt: DateTime!
   tags: [String!]!
   title: String!
   url: String
@@ -1811,6 +1837,8 @@ input PublicPetFilterInput {
   goodWithCats: Boolean
   goodWithDogs: Boolean
   goodWithKids: Boolean
+
+  """1 to 1000, 20 when not given."""
   limit: Int
 
   """
@@ -2024,6 +2052,11 @@ type PublicScheduleSegment {
   endAt: DateTime
   externalRef: String!
   isRecurring: Boolean!
+
+  """
+  When cms-craft last read this list from the platform, the same for every entry. Do not show a kept answer longer than the platform allows, counted from here
+  """
+  readAt: DateTime!
   startAt: DateTime!
   title: String
 }
@@ -2095,12 +2128,20 @@ type Query {
 
   """Get donation configs with QR data for a project"""
   getPublicDonationInfo(amount: Float, currency: String, locale: String, message: String): [DonationInfo!]!
-  getPublicFeaturedPets(limit: Int): [Pet!]!
+  getPublicFeaturedPets(
+    """1 to 200."""
+    limit: Int
+  ): [Pet!]!
   getPublicNewsletters: [NewsletterType!]!
   getPublicPetById(petId: Int!): Pet!
   getPublicPetBySlug(slug: String!): Pet!
   getPublicPets(filterInput: PublicPetFilterInput): [Pet!]!
-  getPublicPetsByCategory(categoryId: Int!, limit: Int): [Pet!]!
+  getPublicPetsByCategory(
+    categoryId: Int!
+
+    """1 to 200."""
+    limit: Int
+  ): [Pet!]!
 
   """Get active modules for current project (public)"""
   getPublicProjectModules: [ProjectModuleType!]!
@@ -2177,7 +2218,12 @@ type Query {
   publicCheckAvailability(input: PublicCheckAvailabilityInput!): PublicAvailabilityResult!
 
   """Clips, VODs and highlights from a connected platform"""
-  publicConnectionItems(limit: Int! = 12, platform: Platform!, tag: String): [PublicConnectionItem!]!
+  publicConnectionItems(
+    """1 to 50."""
+    limit: Int! = 12
+    platform: Platform!
+    tag: String
+  ): [PublicConnectionItem!]!
 
   """Planned streaming slots from a connected platform"""
   publicConnectionSchedule(platform: Platform!): [PublicScheduleSegment!]!
@@ -2186,7 +2232,11 @@ type Query {
   publicConnectionStats(platform: Platform!, window: StatsWindow! = DAYS_30): PublicChannelStats
 
   """Recent measured broadcasts for the current project"""
-  publicConnectionStreams(limit: Int! = 10, platform: Platform!): [PublicStreamSession!]!
+  publicConnectionStreams(
+    """1 to 50."""
+    limit: Int! = 10
+    platform: Platform!
+  ): [PublicStreamSession!]!
 
   """Public platform connections for the current project"""
   publicConnections: [PublicConnection!]!
@@ -2208,7 +2258,7 @@ type Query {
   """Get paginated public products"""
   publicProducts(pageOptionsDto: PageOptionsInput!, where: PublicProductsWhereInput): PublicProductsPage!
 
-  """Get products by slugs"""
+  """Get products by slugs: at most 200, each of at most 255 characters"""
   publicProductsBySlugs(slugs: [String!]!): [ProductType!]!
 
   """Check if current project has a specific module (public)"""
