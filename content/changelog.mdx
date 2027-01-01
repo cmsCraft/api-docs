@@ -9,6 +9,9 @@ production; see the [stability policy](/schema#stability-policy).
 
 ## 2026-12-31
 
+- **Changed: when `displayName` and `avatarUrl` of a Twitch channel are `null`.** `publicConnections` answers `null` when
+  Twitch could not be read for more than 10 hours; `url` stays. Do not keep the two values for more than 12 hours on your
+  side: Twitch allows 24 hours in all ([Other data](/guides/querying-content#other-data)).
 - **Changed: `SERVICE_UNAVAILABLE` when a token cannot be checked.** During a temporary outage on our side any operation,
   also an ordinary read, can answer HTTP 503 with this code and `Retry-After`. Before, such a request failed with
   `UNAUTHENTICATED`, as if the token were wrong. Send it again after the seconds in `Retry-After`. A missing or wrong
