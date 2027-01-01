@@ -2410,6 +2410,11 @@ type ReservationReceipt {
   endAt: DateTime!
   priceMinor: Int
   resourceName: String!
+
+  """
+  False on a demo and on a trial site: no e-mail goes out, so do not tell the guest to look for one
+  """
+  sendsMail: Boolean!
   serviceName: String!
   startAt: DateTime!
 }
